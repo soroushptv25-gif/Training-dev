@@ -1,8 +1,26 @@
+# Odoo Enterprise is licensed source; never publish it
+enterprise_addons/
+
+# Other projects that happen to share this addons folder
+addons/legal_queries/
+addons/digital_business_card/
+addons/documents_ext/
+addons/README.md
+
+# Local data and artefacts
+backups/
+*.zip
+test_card_design.html
+
+# Local stack config: these hold credentials
+.env
+config/odoo.conf
+
 # Python
 __pycache__/
 *.py[cod]
 
-# Office lock files (created while a workbook is open)
+# Office lock files
 ~$*
 
 # Editor / OS
@@ -10,8 +28,3 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
-
-# Local stack config: these hold credentials
-.env
-config/odoo.conf
-deploy/.env
