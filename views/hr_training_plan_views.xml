@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_plan_kanban" model="ir.ui.view">
+        <field name="name">hr.training.plan.kanban</field>
+        <field name="model">hr.training.plan</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="plan_type"/>
+                <field name="year"/>
+                <field name="department_id"/>
+                <field name="planned_session_count"/>
+                <field name="done_session_count"/>
+                <field name="achievement_pct"/>
+                <field name="planned_cost"/>
+                <field name="actual_cost"/>
+                <field name="currency_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title"><field name="name"/></div>
+                                <span class="o_ht_ref"><field name="year"/></span>
+                            </div>
+                            <div class="o_ht_chips">
+                                <span class="o_ht_chip o_ht_chip--muted"><field name="plan_type"/></span>
+                                <span class="o_ht_chip o_ht_chip--muted" t-if="record.department_id.raw_value">
+                                    <field name="department_id"/>
+                                </span>
+                            </div>
+                            <div class="o_ht_progress">
+                                <div class="o_ht_progress__label">
+                                    <span>Achievement</span>
+                                    <span><field name="achievement_pct"/>%</span>
+                                </div>
+                                <div class="o_ht_progress__track">
+                                    <div class="o_ht_progress__fill"
+                                         t-attf-style="width: #{Math.min(record.achievement_pct.raw_value, 100)}%"/>
+                                </div>
+                            </div>
+                            <div class="o_ht_card__foot">
+                                <span class="o_ht_metric">
+                                    <span class="o_ht_metric__value">
+                                        <field name="done_session_count"/>/<field name="planned_session_count"/>
+                                    </span>
+                                    <span class="o_ht_metric__label">sessions</span>
+                                </span>
+                                <span class="o_ht_metric">
+                                    <span class="o_ht_metric__value"><field name="actual_cost" widget="monetary"/></span>
+                                    <span class="o_ht_metric__label">spent</span>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_training_plan_tree" model="ir.ui.view">
+        <field name="name">hr.training.plan.tree</field>
+        <field name="model">hr.training.plan</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Training Plans">
+                <field name="name"/>
+                <field name="plan_type"/>
+                <field name="year"/>
+                <field name="month" optional="hide"/>
+                <field name="department_id" optional="show"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="planned_session_count"/>
+                <field name="done_session_count"/>
+                <field name="achievement_pct" widget="progressbar"/>
+                <field name="participant_count" optional="show"/>
+                <field name="total_hours" widget="float_time" optional="hide"/>
+                <field name="planned_cost" widget="monetary" sum="Planned"/>
+                <field name="actual_cost" widget="monetary" sum="Actual"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_plan_form" model="ir.ui.view">
+        <field name="name">hr.training.plan.form</field>
+        <field name="model">hr.training.plan</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Training Plan">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_start" type="object" string="Start"
+                            class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_done" type="object" string="Close Plan"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sessions" type="object" class="oe_stat_button"
+                                icon="fa-calendar">
+                            <field name="planned_session_count" widget="statinfo" string="Sessions"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Annual Training Plan 2026"/></h1>
+                    </div>
+                    <group>
+                        <group string="Scope">
+                            <field name="plan_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="year"/>
+                            <field name="month" invisible="plan_type != 'monthly'"
+                                   required="plan_type == 'monthly'"/>
+                            <field name="department_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Period and Budget">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="budget_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Delivery">
+                            <field name="planned_session_count"/>
+                            <field name="done_session_count"/>
+                            <field name="achievement_pct" widget="progressbar"/>
+                        </group>
+                        <group string="Volume and Cost">
+                            <field name="participant_count"/>
+                            <field name="total_hours" widget="float_time"/>
+                            <field name="planned_cost" widget="monetary"/>
+                            <field name="actual_cost" widget="monetary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sessions" name="sessions">
+                            <field name="session_ids" context="{'default_plan_id': id}">
+                                <tree class="o_hr_training_view">
+                                    <field name="name"/>
+                                    <field name="course_id"/>
+                                    <field name="date_start"/>
+                                    <field name="instructor_id"/>
+                                    <field name="location" optional="hide"/>
+                                    <field name="seats_taken"/>
+                                    <field name="capacity"/>
+                                    <field name="total_cost" widget="monetary" sum="Cost"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_plan_search" model="ir.ui.view">
+        <field name="name">hr.training.plan.search</field>
+        <field name="model">hr.training.plan</field>
+        <field name="arch" type="xml">
+            <search string="Training Plans">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="budget_id"/>
+                <filter name="filter_annual" string="Annual" domain="[('plan_type', '=', 'annual')]"/>
+                <filter name="filter_monthly" string="Monthly" domain="[('plan_type', '=', 'monthly')]"/>
+                <separator/>
+                <filter name="filter_running" string="Running"
+                        domain="[('state', 'in', ('confirmed', 'in_progress'))]"/>
+                <filter name="filter_this_year" string="This Year"
+                        domain="[('year', '=', context_today().year)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by': 'plan_type'}"/>
+                    <filter name="group_year" string="Year" context="{'group_by': 'year'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_plan" model="ir.actions.act_window">
+        <field name="name">Training Plans</field>
+        <field name="res_model">hr.training.plan</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_hr_training_plan_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the training plan</p>
+            <p>An annual plan groups the year's sessions; monthly plans break it down.
+               Achievement is delivered sessions over planned sessions.</p>
+        </field>
+    </record>
+
+</odoo>

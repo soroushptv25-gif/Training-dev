@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================ Categories ============================ -->
+    <record id="view_hr_training_course_category_tree" model="ir.ui.view">
+        <field name="name">hr.training.course.category.tree</field>
+        <field name="model">hr.training.course.category</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Course Categories" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="kind"/>
+                <field name="default_validity_months"/>
+                <field name="course_count" string="Courses"/>
+                <field name="color" widget="color_picker" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Cards carry the category colour, so the catalogue and the kanban
+         columns elsewhere in the module read the same way. -->
+    <record id="view_hr_training_course_category_kanban" model="ir.ui.view">
+        <field name="name">hr.training.course.category.kanban</field>
+        <field name="model">hr.training.course.category</field>
+        <field name="arch" type="xml">
+            <kanban class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="kind"/>
+                <field name="color"/>
+                <field name="default_validity_months"/>
+                <field name="course_count"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title"><field name="name"/></div>
+                                <span class="o_ht_ref"><field name="code"/></span>
+                            </div>
+                            <div class="o_ht_chips">
+                                <span class="o_ht_chip"><field name="kind"/></span>
+                                <span class="o_ht_chip" t-if="record.default_validity_months.raw_value">
+                                    Certificate valid <field name="default_validity_months"/> months
+                                </span>
+                                <span class="o_ht_chip" t-if="!record.default_validity_months.raw_value">
+                                    Certificate never expires
+                                </span>
+                            </div>
+                            <div class="o_ht_card__foot">
+                                <span class="o_ht_metric">
+                                    <span class="o_ht_metric__value"><field name="course_count"/></span>
+                                    <span class="o_ht_metric__label">courses</span>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_training_course_category_form" model="ir.ui.view">
+        <field name="name">hr.training.course.category.form</field>
+        <field name="model">hr.training.course.category</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Course Category">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Category"/>
+                        <h1><field name="name" placeholder="e.g. Refresher"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identity">
+                            <field name="code" placeholder="REFR"/>
+                            <field name="kind"/>
+                            <field name="sequence"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                        <group string="Defaults">
+                            <field name="default_validity_months"/>
+                            <field name="course_count" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="status">
+                        The kind drives behaviour elsewhere: a Mandatory category ticks
+                        the mandatory flag on new courses, and the validity here seeds
+                        how long their certificates last.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_training_course_category" model="ir.actions.act_window">
+        <field name="name">Course Categories</field>
+        <field name="res_model">hr.training.course.category</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define a course category</p>
+            <p>Categories carry the course families from the requirements: mandatory,
+               refresher, individual development, managerial and skill-based.</p>
+        </field>
+    </record>
+
+    <!-- ============================== Courses ============================== -->
+    <record id="view_hr_training_course_kanban" model="ir.ui.view">
+        <field name="name">hr.training.course.kanban</field>
+        <field name="model">hr.training.course</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="category_id" class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category_id"/>
+                <field name="delivery_type"/>
+                <field name="is_mandatory"/>
+                <field name="duration_hours"/>
+                <field name="standard_cost"/>
+                <field name="currency_id"/>
+                <field name="session_count"/>
+                <field name="enrolled_count"/>
+                <field name="state"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title">
+                                    <field name="name"/>
+                                </div>
+                                <span class="o_ht_ref"><field name="code"/></span>
+                            </div>
+                            <div class="o_ht_chips">
+                                <!-- A flat flag rather than a rotated corner ribbon:
+                                     the ribbon overflowed the card and floated over
+                                     its neighbour. -->
+                                <span t-if="record.is_mandatory.raw_value"
+                                      class="o_ht_chip o_ht_chip--flag">Mandatory</span>
+                                <span t-attf-class="o_ht_chip o_ht_chip--#{record.delivery_type.raw_value}">
+                                    <field name="delivery_type"/>
+                                </span>
+                                <span class="o_ht_chip o_ht_chip--muted">
+                                    <field name="duration_hours" widget="float_time"/> h
+                                </span>
+                                <span class="o_ht_chip o_ht_chip--muted" t-if="record.standard_cost.raw_value">
+                                    <field name="standard_cost" widget="monetary"/>
+                                </span>
+                            </div>
+                            <div class="o_ht_card__foot">
+                                <span class="o_ht_metric">
+                                    <span class="o_ht_metric__value"><field name="session_count"/></span>
+                                    <span class="o_ht_metric__label">sessions</span>
+                                </span>
+                                <span class="o_ht_metric">
+                                    <span class="o_ht_metric__value"><field name="enrolled_count"/></span>
+                                    <span class="o_ht_metric__label">participants</span>
+                                </span>
+                                <span t-attf-class="o_ht_state o_ht_state--#{record.state.raw_value}">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_training_course_tree" model="ir.ui.view">
+        <field name="name">hr.training.course.tree</field>
+        <field name="model">hr.training.course</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Courses" decoration-muted="state == 'archived'" decoration-bf="is_mandatory">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="delivery_type"/>
+                <field name="is_mandatory"/>
+                <field name="duration_hours" widget="float_time" sum="Total hours"/>
+                <field name="standard_cost" widget="monetary"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="validity_months" optional="show"/>
+                <field name="institute_id" optional="hide"/>
+                <field name="session_count" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'available'"
+                       decoration-info="state == 'draft'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_course_form" model="ir.ui.view">
+        <field name="name">hr.training.course.form</field>
+        <field name="model">hr.training.course</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Course">
+                <header>
+                    <button name="action_set_available" type="object" string="Publish"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_set_draft" type="object" string="Back to Draft"
+                            invisible="state == 'draft'"/>
+                    <button name="action_archive_course" type="object" string="Archive"
+                            invisible="state == 'archived'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,available"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sessions" type="object" class="oe_stat_button"
+                                icon="fa-calendar">
+                            <field name="session_count" widget="statinfo" string="Sessions"/>
+                        </button>
+                        <button name="action_view_enrollments" type="object" class="oe_stat_button"
+                                icon="fa-users">
+                            <field name="enrolled_count" widget="statinfo" string="Participants"/>
+                        </button>
+                        <button name="action_view_certificates" type="object" class="oe_stat_button"
+                                icon="fa-certificate">
+                            <field name="certified_count" widget="statinfo" string="Certificates"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Course"/>
+                        <h1><field name="name" placeholder="e.g. Fire Safety Awareness"/></h1>
+                        <h3 class="text-muted"><field name="code" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="Classification">
+                            <field name="category_id"/>
+                            <field name="delivery_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="is_mandatory"/>
+                            <field name="active" invisible="1"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                        <group string="Delivery">
+                            <field name="duration_hours" widget="float_time"/>
+                            <field name="duration_days" readonly="1"/>
+                            <field name="institute_id" invisible="delivery_type != 'external'"/>
+                            <field name="instructor_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="Cost">
+                            <field name="cost_basis"/>
+                            <field name="standard_cost" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Assessment">
+                            <field name="max_score"/>
+                            <field name="pass_mark"/>
+                            <field name="validity_months"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Objectives, agenda, prerequisites..."/>
+                        </page>
+                        <page string="Skills" name="skills">
+                            <group>
+                                <field name="skill_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"/>
+                                <field name="target_level_id"
+                                       help="Level credited to a participant who passes."/>
+                            </group>
+                        </page>
+                        <page string="Evaluation" name="evaluation">
+                            <group>
+                                <group string="Surveys">
+                                    <field name="exam_survey_id"/>
+                                    <field name="satisfaction_survey_id"/>
+                                </group>
+                                <group>
+                                    <field name="effectiveness_survey_id"/>
+                                    <field name="instructor_survey_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Material" name="material">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Required By" name="requirements">
+                            <field name="requirement_ids" readonly="1">
+                                <tree class="o_hr_training_view">
+                                    <field name="job_id"/>
+                                    <field name="department_id"/>
+                                    <field name="is_mandatory"/>
+                                    <field name="periodicity_months"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_course_search" model="ir.ui.view">
+        <field name="name">hr.training.course.search</field>
+        <field name="model">hr.training.course</field>
+        <field name="arch" type="xml">
+            <search string="Courses">
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="category_id"/>
+                <field name="skill_ids"/>
+                <field name="institute_id"/>
+                <filter name="filter_mandatory" string="Mandatory" domain="[('is_mandatory', '=', True)]"/>
+                <filter name="filter_internal" string="Internal" domain="[('delivery_type', '=', 'internal')]"/>
+                <filter name="filter_external" string="External" domain="[('delivery_type', '=', 'external')]"/>
+                <separator/>
+                <filter name="filter_available" string="Published" domain="[('state', '=', 'available')]"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_delivery" string="Delivery" context="{'group_by': 'delivery_type'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_course" model="ir.actions.act_window">
+        <field name="name">Courses</field>
+        <field name="res_model">hr.training.course</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_hr_training_course_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a training course</p>
+            <p>Internal or external, mandatory or optional. Duration, cost, instructor
+               and the skills the course develops all live here.</p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        The profile people think about is the *position*, so the default view
+        groups the cards into a column per position: one card per required
+        skill, with the level it has to reach.
+    -->
+    <record id="view_hr_job_skill_kanban" model="ir.ui.view">
+        <field name="name">hr.job.skill.kanban</field>
+        <field name="model">hr.job.skill</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="job_id" class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="job_id"/>
+                <field name="skill_id"/>
+                <field name="skill_type_id"/>
+                <field name="required_level_id"/>
+                <field name="required_progress"/>
+                <field name="is_critical"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title"><field name="skill_id"/></div>
+                                <span t-if="record.is_critical.raw_value"
+                                      class="o_ht_chip o_ht_chip--flag">Critical</span>
+                            </div>
+                            <div class="o_ht_muted"><field name="skill_type_id"/></div>
+                            <div class="o_ht_progress">
+                                <div class="o_ht_progress__label">
+                                    <span><field name="required_level_id"/></span>
+                                    <span><field name="required_progress"/>%</span>
+                                </div>
+                                <div class="o_ht_progress__track">
+                                    <div class="o_ht_progress__fill"
+                                         t-attf-style="width: #{Math.min(record.required_progress.raw_value, 100)}%"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_job_skill_tree" model="ir.ui.view">
+        <field name="name">hr.job.skill.tree</field>
+        <field name="model">hr.job.skill</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Job Skill Profile"
+                  editable="bottom" multi_edit="1" decoration-bf="is_critical">
+                <field name="job_id"/>
+                <field name="skill_type_id"/>
+                <field name="skill_id"/>
+                <field name="required_level_id"/>
+                <field name="required_progress" widget="progressbar" readonly="1"/>
+                <field name="is_critical" widget="boolean_toggle"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_job_skill_form" model="ir.ui.view">
+        <field name="name">hr.job.skill.form</field>
+        <field name="model">hr.job.skill</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Job Skill">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="skill_id" string="Required Skill"/>
+                        <h1><field name="skill_id" options="{'no_create': True}"/></h1>
+                    </div>
+                    <group>
+                        <group string="Position">
+                            <field name="job_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Requirement">
+                            <field name="skill_type_id"/>
+                            <field name="required_level_id"/>
+                            <field name="required_progress" widget="progressbar" readonly="1"/>
+                            <field name="is_critical" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_job_skill_search" model="ir.ui.view">
+        <field name="name">hr.job.skill.search</field>
+        <field name="model">hr.job.skill</field>
+        <field name="arch" type="xml">
+            <search string="Job Skill Profile">
+                <field name="job_id"/>
+                <field name="skill_id"/>
+                <field name="skill_type_id"/>
+                <filter name="filter_critical" string="Critical" domain="[('is_critical', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_job" string="Position" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_type" string="Skill Type" context="{'group_by': 'skill_type_id'}"/>
+                    <filter name="group_skill" string="Skill" context="{'group_by': 'skill_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_job_skill" model="ir.actions.act_window">
+        <field name="name">Job Skill Profiles</field>
+        <field name="res_model">hr.job.skill</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_hr_job_skill_search"/>
+        <!-- Explicitly empty: an earlier version defaulted to grouping by
+             position, and a field simply removed from the XML keeps its old
+             value on upgrade. The kanban groups by position on its own. -->
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define the skills each position needs</p>
+            <p>Odoo's Skills Management records skills per employee only. These lines
+               are the required side of the comparison, and without them no skill gap
+               can be computed.</p>
+        </field>
+    </record>
+
+</odoo>

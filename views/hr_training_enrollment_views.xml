@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_enrollment_tree" model="ir.ui.view">
+        <field name="name">hr.training.enrollment.tree</field>
+        <field name="model">hr.training.enrollment</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Attendance" editable="bottom" multi_edit="1"
+                  decoration-danger="attendance_status == 'absent'"
+                  decoration-success="result == 'passed'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="session_id" readonly="1" optional="show"/>
+                <field name="employee_id"/>
+                <field name="department_id" readonly="1" optional="show"/>
+                <field name="job_id" readonly="1" optional="hide"/>
+                <field name="course_id" readonly="1" optional="show"/>
+                <field name="session_date_start" readonly="1" optional="hide"/>
+                <field name="attendance_status"/>
+                <field name="attended_hours" sum="Hours"/>
+                <field name="attendance_pct" widget="progressbar" readonly="1" optional="hide"/>
+                <field name="absence_reason" optional="hide"/>
+                <field name="score"/>
+                <field name="max_score" readonly="1" optional="hide"/>
+                <field name="result"/>
+                <field name="instructor_confirmed"/>
+                <field name="certificate_id" readonly="1" optional="hide"/>
+                <field name="cost" widget="monetary" readonly="1" sum="Cost" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge" readonly="1"
+                       decoration-info="state in ('draft', 'registered')"
+                       decoration-warning="state in ('confirmed', 'attended')"
+                       decoration-success="state == 'completed'"/>
+                <button name="action_mark_present" type="object" string="Present"
+                        icon="fa-check" title="Mark present"
+                        invisible="attendance_status == 'present'"/>
+                <button name="action_mark_absent" type="object" string="Absent"
+                        icon="fa-times" title="Mark absent"
+                        invisible="attendance_status == 'absent'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_enrollment_form" model="ir.ui.view">
+        <field name="name">hr.training.enrollment.form</field>
+        <field name="model">hr.training.enrollment</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Enrolment">
+                <header>
+                    <button name="action_mark_present" type="object" string="Mark Present"
+                            class="btn-primary" invisible="attendance_status == 'present'"/>
+                    <button name="action_mark_absent" type="object" string="Mark Absent"
+                            invisible="attendance_status == 'absent'"/>
+                    <button name="action_complete" type="object" string="Complete"
+                            class="btn-primary" invisible="state == 'completed'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('completed', 'cancelled')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="registered,confirmed,attended,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_certificate" type="object" class="oe_stat_button"
+                                icon="fa-certificate" string="Certificate"
+                                invisible="not certificate_id"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="employee_id"/>
+                        <h1><field name="employee_id"/></h1>
+                    </div>
+                    <group>
+                        <group string="Training">
+                            <field name="session_id"/>
+                            <field name="course_id"/>
+                            <field name="session_date_start"/>
+                            <field name="instructor_id"/>
+                            <field name="need_id"/>
+                        </group>
+                        <group string="Employee">
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                            <field name="manager_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Attendance">
+                            <field name="attendance_status"/>
+                            <field name="attended_hours"/>
+                            <field name="session_hours"/>
+                            <field name="attendance_pct" widget="progressbar"/>
+                            <field name="absence_reason" invisible="attendance_status != 'absent'"/>
+                            <field name="instructor_confirmed"/>
+                        </group>
+                        <group string="Result">
+                            <label for="score"/>
+                            <div class="o_row">
+                                <field name="score" class="oe_inline"/>
+                                <span class="oe_inline"> / </span>
+                                <field name="max_score" class="oe_inline" readonly="1"/>
+                                <span class="oe_inline text-muted"> (pass <field name="pass_mark" class="oe_inline" readonly="1"/>)</span>
+                            </div>
+                            <field name="result"/>
+                            <field name="certificate_id" readonly="1"/>
+                            <field name="cost" widget="monetary" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Daily Attendance" name="daily">
+                            <field name="attendance_line_ids">
+                                <tree class="o_hr_training_view" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="present"/>
+                                    <field name="hours" sum="Hours"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Certificate File" name="certificate">
+                            <group>
+                                <field name="certificate_file" filename="certificate_filename"/>
+                                <field name="certificate_filename" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_enrollment_search" model="ir.ui.view">
+        <field name="name">hr.training.enrollment.search</field>
+        <field name="model">hr.training.enrollment</field>
+        <field name="arch" type="xml">
+            <search string="Attendance">
+                <field name="employee_id"/>
+                <field name="course_id"/>
+                <field name="session_id"/>
+                <field name="department_id"/>
+                <filter name="filter_mine" string="Mine" domain="[('employee_id.user_id', '=', uid)]"/>
+                <filter name="filter_my_team" string="My Team"
+                        domain="[('manager_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_present" string="Present"
+                        domain="[('attendance_status', '=', 'present')]"/>
+                <filter name="filter_absent" string="Absent"
+                        domain="[('attendance_status', '=', 'absent')]"/>
+                <filter name="filter_pending" string="Attendance Pending"
+                        domain="[('attendance_status', '=', 'pending')]"/>
+                <separator/>
+                <filter name="filter_passed" string="Passed" domain="[('result', '=', 'passed')]"/>
+                <filter name="filter_failed" string="Failed" domain="[('result', '=', 'failed')]"/>
+                <separator/>
+                <filter name="filter_this_year" string="This Year" date="session_date_start"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_session" string="Session" context="{'group_by': 'session_id'}"/>
+                    <filter name="group_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_result" string="Result" context="{'group_by': 'result'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'session_date_start:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_enrollment" model="ir.actions.act_window">
+        <field name="name">Attendance</field>
+        <field name="res_model">hr.training.enrollment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_hr_training_enrollment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No attendance recorded yet</p>
+            <p>Mark presence, absence and the final score for a whole cohort straight
+               from this list, then have the instructor confirm the sheet.</p>
+        </field>
+    </record>
+
+    <record id="action_hr_training_my_courses" model="ir.actions.act_window">
+        <field name="name">My Courses</field>
+        <field name="res_model">hr.training.enrollment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="search_view_id" ref="view_hr_training_enrollment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">You are not enrolled in anything yet</p>
+            <p>Courses you are assigned to appear here with your attendance, score and result.</p>
+        </field>
+    </record>
+
+</odoo>

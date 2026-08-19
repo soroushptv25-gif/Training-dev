@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_request_wizard_form" model="ir.ui.view">
+        <field name="name">hr.training.request.wizard.form</field>
+        <field name="model">hr.training.request.wizard</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Request Training">
+                <group>
+                    <group>
+                        <field name="course_id" options="{'no_create': True}"
+                               placeholder="Type to search the catalogue..."/>
+                        <field name="course_is_mandatory" invisible="1"/>
+                        <field name="allowed_employee_ids" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="priority" widget="priority"/>
+                        <field name="target_date"/>
+                    </group>
+                </group>
+
+                <div class="alert alert-info" role="status" invisible="not course_is_mandatory">
+                    This course is mandatory. While the request is open, the people you
+                    pick will see only the mandatory training they owe, so the catalogue
+                    does not distract them from it.
+                </div>
+
+                <!-- Full width, outside the two-column group: a tag list squeezed
+                     into half a group column is unusable once there are more than
+                     a handful of people. -->
+                <separator string="Employees"/>
+                <field name="employee_ids" widget="many2many_tags" nolabel="1"
+                       domain="[('id', 'in', allowed_employee_ids)]"
+                       options="{'no_create': True}"
+                       placeholder="Start typing a name..."/>
+
+                <div class="alert alert-warning" role="alert"
+                     invisible="not already_covered_ids">
+                    <strong>Skipped:</strong> these already have an open request or
+                    enrolment for this course.
+                    <field name="already_covered_ids" widget="many2many_tags" readonly="1"
+                           nolabel="1"/>
+                </div>
+
+                <separator string="Justification"/>
+                <field name="justification" nolabel="1"
+                       placeholder="Why the team needs this course..."/>
+
+                <div class="alert alert-info" role="status">
+                    You are the requester, so no manager approval is needed. These go
+                    straight to the training officer.
+                </div>
+
+                <footer>
+                    <button name="action_request" type="object" string="Submit Request"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_training_request_wizard" model="ir.actions.act_window">
+        <field name="name">Request Training for My Team</field>
+        <field name="res_model">hr.training.request.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

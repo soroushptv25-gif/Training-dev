@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_training_certificate" model="ir.actions.report">
+        <field name="name">Training Certificate</field>
+        <field name="model">hr.training.certificate</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hr_training.report_training_certificate</field>
+        <field name="report_file">hr_training.report_training_certificate</field>
+        <field name="print_report_name">'Certificate - %s' % (object.employee_id.name)</field>
+        <field name="binding_model_id" ref="model_hr_training_certificate"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_training_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-family: 'Helvetica Neue', Arial, sans-serif; text-align: center; padding: 3rem 2rem;">
+                        <div style="border: 3px double #0f766e; padding: 3rem 2rem;">
+                            <p style="letter-spacing: .35em; text-transform: uppercase; font-size: 11px; color: #6b7280; margin-bottom: 2rem;">
+                                Certificate of Completion
+                            </p>
+                            <p style="font-size: 13px; color: #4b5563; margin-bottom: .5rem;">
+                                This certifies that
+                            </p>
+                            <h1 style="font-size: 30px; margin: 0 0 1.5rem 0; color: #111827;">
+                                <span t-field="doc.employee_id.name"/>
+                            </h1>
+                            <p style="font-size: 13px; color: #4b5563; margin-bottom: .5rem;">
+                                has successfully completed
+                            </p>
+                            <h2 style="font-size: 22px; margin: 0 0 2rem 0; color: #0f766e;">
+                                <span t-field="doc.course_id.name"/>
+                            </h2>
+
+                            <table style="width: 100%; margin-top: 2rem; font-size: 12px; color: #4b5563;">
+                                <tr>
+                                    <td style="text-align: left; padding: .25rem 0;">Certificate No.</td>
+                                    <td style="text-align: right; padding: .25rem 0;"><span t-field="doc.name"/></td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: left; padding: .25rem 0;">Issued on</td>
+                                    <td style="text-align: right; padding: .25rem 0;"><span t-field="doc.issue_date"/></td>
+                                </tr>
+                                <tr t-if="doc.has_expiry">
+                                    <td style="text-align: left; padding: .25rem 0;">Valid until</td>
+                                    <td style="text-align: right; padding: .25rem 0;"><span t-field="doc.expiry_date"/></td>
+                                </tr>
+                                <tr t-if="doc.session_id.duration_hours">
+                                    <td style="text-align: left; padding: .25rem 0;">Duration</td>
+                                    <td style="text-align: right; padding: .25rem 0;">
+                                        <span t-field="doc.session_id.duration_hours"/> hours
+                                    </td>
+                                </tr>
+                                <tr t-if="doc.session_id.instructor_id">
+                                    <td style="text-align: left; padding: .25rem 0;">Instructor</td>
+                                    <td style="text-align: right; padding: .25rem 0;">
+                                        <span t-field="doc.session_id.instructor_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="doc.enrollment_id.score">
+                                    <td style="text-align: left; padding: .25rem 0;">Score</td>
+                                    <td style="text-align: right; padding: .25rem 0;">
+                                        <span t-field="doc.enrollment_id.score"/> /
+                                        <span t-field="doc.course_id.max_score"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <div style="margin-top: 3rem; display: inline-block; border-top: 1px solid #9ca3af; padding-top: .4rem; font-size: 11px; color: #6b7280;">
+                                <span t-field="doc.company_id.name"/> - Training &amp; Development
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

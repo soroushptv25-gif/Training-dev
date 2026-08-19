@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- A45: notify employees when a session is confirmed -->
+        <record id="mail_template_session_invitation" model="mail.template">
+            <field name="name">Training: Session Invitation</field>
+            <field name="model_id" ref="model_hr_training_enrollment"/>
+            <field name="subject">Training: {{ object.course_id.name }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.employee_id.work_email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div style="margin:0px;padding:0px;font-size:13px;font-family:'Lucida Grande',Helvetica,Verdana,Arial,sans-serif;">
+                    <p>Dear <t t-out="object.employee_id.name or ''">Employee</t>,</p>
+                    <p>
+                        You are enrolled in the training course
+                        <strong t-out="object.course_id.name or ''">Course</strong>.
+                    </p>
+                    <table style="border-collapse:collapse;margin:12px 0;">
+                        <tr>
+                            <td style="padding:4px 16px 4px 0;color:#6b7280;">Session</td>
+                            <td style="padding:4px 0;"><t t-out="object.session_id.name or ''"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:4px 16px 4px 0;color:#6b7280;">Starts</td>
+                            <td style="padding:4px 0;"><t t-out="format_datetime(object.session_id.date_start, tz=object.employee_id.tz, dt_format='medium') or ''"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:4px 16px 4px 0;color:#6b7280;">Ends</td>
+                            <td style="padding:4px 0;"><t t-out="format_datetime(object.session_id.date_end, tz=object.employee_id.tz, dt_format='medium') or ''"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:4px 16px 4px 0;color:#6b7280;">Location</td>
+                            <td style="padding:4px 0;"><t t-out="object.session_id.location or 'To be announced'"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:4px 16px 4px 0;color:#6b7280;">Instructor</td>
+                            <td style="padding:4px 0;"><t t-out="object.session_id.instructor_id.name or 'To be announced'"/></td>
+                        </tr>
+                    </table>
+                    <p>Please make yourself available for the whole session.</p>
+                    <p style="color:#6b7280;">Training &amp; Development</p>
+                </div>
+            </field>
+        </record>
+
+        <!-- A57: certificate expiry alert -->
+        <record id="mail_template_certificate_expiry" model="mail.template">
+            <field name="name">Training: Certificate Expiry</field>
+            <field name="model_id" ref="model_hr_training_certificate"/>
+            <field name="subject">Certificate expiring: {{ object.course_id.name }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.employee_id.work_email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div style="margin:0px;padding:0px;font-size:13px;font-family:'Lucida Grande',Helvetica,Verdana,Arial,sans-serif;">
+                    <p>Dear <t t-out="object.employee_id.name or ''">Employee</t>,</p>
+                    <p>
+                        Your certificate <strong t-out="object.name or ''">Certificate</strong>
+                        for <strong t-out="object.course_id.name or ''">Course</strong>
+                        expires on
+                        <strong t-out="format_date(object.expiry_date) or ''">date</strong>.
+                    </p>
+                    <p>Contact the training unit to arrange the refresher course.</p>
+                    <p style="color:#6b7280;">Training &amp; Development</p>
+                </div>
+            </field>
+        </record>
+
+        <!-- A67-A70: evaluation request -->
+        <record id="mail_template_evaluation_request" model="mail.template">
+            <field name="name">Training: Evaluation Request</field>
+            <field name="model_id" ref="model_hr_training_evaluation"/>
+            <field name="subject">Please evaluate: {{ object.course_id.name }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.evaluator_id.email }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div style="margin:0px;padding:0px;font-size:13px;font-family:'Lucida Grande',Helvetica,Verdana,Arial,sans-serif;">
+                    <p>Hello,</p>
+                    <p>
+                        Your feedback is requested on
+                        <strong t-out="object.course_id.name or ''">Course</strong>
+                        (<t t-out="dict(object._fields['eval_type'].selection).get(object.eval_type) or ''"/>).
+                    </p>
+                    <p t-if="object.user_input_id">
+                        <a t-attf-href="/survey/start/{{ object.survey_id.access_token }}?answer_token={{ object.user_input_id.access_token }}"
+                           style="background-color:#0f766e;color:#ffffff;padding:8px 16px;text-decoration:none;border-radius:4px;display:inline-block;">
+                            Start the evaluation
+                        </a>
+                    </p>
+                    <p style="color:#6b7280;">Training &amp; Development</p>
+                </div>
+            </field>
+        </record>
+
+    </data>
+</odoo>

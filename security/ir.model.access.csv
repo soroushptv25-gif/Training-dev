@@ -1,0 +1,63 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_job_skill_employee,hr.job.skill employee,model_hr_job_skill,hr_training.group_training_employee,1,0,0,0
+access_hr_job_skill_admin,hr.job.skill admin,model_hr_job_skill,hr_training.group_training_admin,1,1,1,1
+access_hr_career_path_employee,hr.career.path employee,model_hr_career_path,hr_training.group_training_employee,1,0,0,0
+access_hr_career_path_admin,hr.career.path admin,model_hr_career_path,hr_training.group_training_admin,1,1,1,1
+access_hr_career_path_skill_employee,hr.career.path.skill employee,model_hr_career_path_skill,hr_training.group_training_employee,1,0,0,0
+access_hr_career_path_skill_admin,hr.career.path.skill admin,model_hr_career_path_skill,hr_training.group_training_admin,1,1,1,1
+access_course_category_employee,course category employee,model_hr_training_course_category,hr_training.group_training_employee,1,0,0,0
+access_course_category_admin,course category admin,model_hr_training_course_category,hr_training.group_training_admin,1,1,1,1
+access_course_employee,course employee,model_hr_training_course,hr_training.group_training_employee,1,0,0,0
+access_course_officer,course officer,model_hr_training_course,hr_training.group_training_officer,1,1,1,0
+access_course_admin,course admin,model_hr_training_course,hr_training.group_training_admin,1,1,1,1
+access_requirement_employee,requirement employee,model_hr_training_requirement,hr_training.group_training_employee,1,0,0,0
+access_requirement_officer,requirement officer,model_hr_training_requirement,hr_training.group_training_officer,1,0,0,0
+access_requirement_admin,requirement admin,model_hr_training_requirement,hr_training.group_training_admin,1,1,1,1
+access_budget_officer,budget officer,model_hr_training_budget,hr_training.group_training_officer,1,0,0,0
+access_budget_admin,budget admin,model_hr_training_budget,hr_training.group_training_admin,1,1,1,1
+access_budget_line_officer,budget line officer,model_hr_training_budget_line,hr_training.group_training_officer,1,0,0,0
+access_budget_line_admin,budget line admin,model_hr_training_budget_line,hr_training.group_training_admin,1,1,1,1
+access_need_campaign_employee,need campaign employee,model_hr_training_need_campaign,hr_training.group_training_employee,1,0,0,0
+access_need_campaign_officer,need campaign officer,model_hr_training_need_campaign,hr_training.group_training_officer,1,1,1,0
+access_need_campaign_admin,need campaign admin,model_hr_training_need_campaign,hr_training.group_training_admin,1,1,1,1
+access_need_employee,need employee,model_hr_training_need,hr_training.group_training_employee,1,1,1,0
+access_need_officer,need officer,model_hr_training_need,hr_training.group_training_officer,1,1,1,0
+access_need_admin,need admin,model_hr_training_need,hr_training.group_training_admin,1,1,1,1
+access_compliance_employee,compliance employee,model_hr_training_compliance,hr_training.group_training_employee,1,0,0,0
+access_compliance_admin,compliance admin,model_hr_training_compliance,hr_training.group_training_admin,1,1,1,1
+access_plan_employee,plan employee,model_hr_training_plan,hr_training.group_training_employee,1,0,0,0
+access_plan_officer,plan officer,model_hr_training_plan,hr_training.group_training_officer,1,1,1,0
+access_plan_admin,plan admin,model_hr_training_plan,hr_training.group_training_admin,1,1,1,1
+access_session_employee,session employee,model_hr_training_session,hr_training.group_training_employee,1,0,0,0
+access_session_officer,session officer,model_hr_training_session,hr_training.group_training_officer,1,1,1,0
+access_session_admin,session admin,model_hr_training_session,hr_training.group_training_admin,1,1,1,1
+access_enrollment_employee,enrolment employee,model_hr_training_enrollment,hr_training.group_training_employee,1,0,0,0
+access_enrollment_officer,enrolment officer,model_hr_training_enrollment,hr_training.group_training_officer,1,1,1,0
+access_enrollment_admin,enrolment admin,model_hr_training_enrollment,hr_training.group_training_admin,1,1,1,1
+access_attendance_line_employee,attendance line employee,model_hr_training_attendance_line,hr_training.group_training_employee,1,0,0,0
+access_attendance_line_officer,attendance line officer,model_hr_training_attendance_line,hr_training.group_training_officer,1,1,1,1
+access_attendance_line_admin,attendance line admin,model_hr_training_attendance_line,hr_training.group_training_admin,1,1,1,1
+access_certificate_employee,certificate employee,model_hr_training_certificate,hr_training.group_training_employee,1,0,0,0
+access_certificate_officer,certificate officer,model_hr_training_certificate,hr_training.group_training_officer,1,1,1,0
+access_certificate_admin,certificate admin,model_hr_training_certificate,hr_training.group_training_admin,1,1,1,1
+access_skill_gap_employee,skill gap employee,model_hr_training_skill_gap,hr_training.group_training_employee,1,0,0,0
+access_skill_gap_admin,skill gap admin,model_hr_training_skill_gap,hr_training.group_training_admin,1,1,1,1
+access_idp_employee,development plan employee,model_hr_training_idp,hr_training.group_training_employee,1,1,1,0
+access_idp_officer,development plan officer,model_hr_training_idp,hr_training.group_training_officer,1,1,1,0
+access_idp_admin,development plan admin,model_hr_training_idp,hr_training.group_training_admin,1,1,1,1
+access_idp_line_employee,development action employee,model_hr_training_idp_line,hr_training.group_training_employee,1,1,1,1
+access_idp_line_admin,development action admin,model_hr_training_idp_line,hr_training.group_training_admin,1,1,1,1
+access_evaluation_employee,evaluation employee,model_hr_training_evaluation,hr_training.group_training_employee,1,1,0,0
+access_evaluation_officer,evaluation officer,model_hr_training_evaluation,hr_training.group_training_officer,1,1,1,0
+access_evaluation_admin,evaluation admin,model_hr_training_evaluation,hr_training.group_training_admin,1,1,1,1
+access_instructor_employee,instructor employee,model_hr_training_instructor,hr_training.group_training_employee,1,0,0,0
+access_instructor_officer,instructor officer,model_hr_training_instructor,hr_training.group_training_officer,1,1,1,0
+access_instructor_admin,instructor admin,model_hr_training_instructor,hr_training.group_training_admin,1,1,1,1
+access_checklist_officer,checklist officer,model_hr_training_checklist,hr_training.group_training_officer,1,1,0,0
+access_checklist_admin,checklist admin,model_hr_training_checklist,hr_training.group_training_admin,1,1,1,1
+access_report_employee,training analysis employee,model_hr_training_report,hr_training.group_training_employee,1,0,0,0
+access_dashboard_employee,dashboard employee,model_hr_training_dashboard,hr_training.group_training_employee,1,1,1,0
+access_enroll_wizard_officer,enrol wizard officer,model_hr_training_enroll_wizard,hr_training.group_training_officer,1,1,1,0
+access_enroll_wizard_admin,enrol wizard admin,model_hr_training_enroll_wizard,hr_training.group_training_admin,1,1,1,1
+access_request_wizard_manager,request wizard manager,model_hr_training_request_wizard,hr_training.group_training_manager,1,1,1,0
+access_request_wizard_admin,request wizard admin,model_hr_training_request_wizard,hr_training.group_training_admin,1,1,1,1

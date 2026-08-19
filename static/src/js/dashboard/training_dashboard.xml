@@ -1,0 +1,766 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!-- ==================================================================
+     Reusable pieces
+     ================================================================== -->
+
+<t t-name="hr_training.StatRow">
+    <div class="o_ht_stats">
+        <div t-foreach="stats" t-as="stat" t-key="stat.label" class="o_ht_stat">
+            <div class="o_ht_stat__value" t-esc="num(stat.value)"/>
+            <div class="o_ht_stat__label" t-esc="stat.label"/>
+        </div>
+    </div>
+</t>
+
+<t t-name="hr_training.Panel">
+    <section class="o_ht_panel">
+        <header class="o_ht_panel__head">
+            <h2 class="o_ht_panel__title" t-esc="title"/>
+            <span t-if="count" class="o_ht_panel__count" t-esc="count"/>
+        </header>
+        <div class="o_ht_panel__body">
+            <!-- t-call body arrives as 0 -->
+            <t t-out="0"/>
+        </div>
+    </section>
+</t>
+
+<!-- A list of clickable rows: title, meta, and a right-hand side value -->
+<t t-name="hr_training.RowList">
+    <div t-if="!rows or !rows.length" class="o_ht_empty" t-esc="empty or 'Nothing to show.'"/>
+    <div t-foreach="rows or []" t-as="row" t-key="row_index"
+         class="o_ht_row" t-on-click="() => this.openRecord(row.model, row.id)">
+        <div class="o_ht_row__main">
+            <div class="o_ht_row__title" t-esc="row.title"/>
+            <div t-if="row.meta" class="o_ht_row__meta" t-esc="row.meta"/>
+        </div>
+        <div class="o_ht_row__side">
+            <span t-if="row.status" t-attf-class="o_ht_badge {{ toneFor(row.status) }}"
+                  t-esc="label(row.status)"/>
+            <span t-if="row.side" class="o_ht_row__value" t-esc="row.side"/>
+        </div>
+    </div>
+</t>
+
+<!-- name + proportional bar + value -->
+<t t-name="hr_training.BarList">
+    <div t-if="!rows or !rows.length" class="o_ht_empty" t-esc="empty or 'No data for this period.'"/>
+    <div class="o_ht_bars" t-if="rows and rows.length">
+        <div t-foreach="rows" t-as="row" t-key="row_index" class="o_ht_bar">
+            <div class="o_ht_bar__name" t-esc="row.name"/>
+            <div class="o_ht_bar__track">
+                <div class="o_ht_bar__fill" t-attf-style="width: {{ shareOf(rows, row.value) }}%"/>
+            </div>
+            <div class="o_ht_bar__value">
+                <t t-esc="num(row.value)"/>
+                <span t-if="row.meta" class="o_ht_bar__meta" t-esc="row.meta"/>
+            </div>
+        </div>
+    </div>
+</t>
+
+<!-- Card grid used by Courses, Sessions, Plans, Instructors, Budget -->
+<t t-name="hr_training.CardGrid">
+    <div t-if="!cards or !cards.length" class="o_ht_empty" t-esc="empty or 'Nothing here yet.'"/>
+    <div class="o_ht_grid" t-if="cards and cards.length">
+        <article t-foreach="cards" t-as="card" t-key="card.id" class="o_ht_card"
+                 t-on-click="() => this.openRecord(card.model, card.id)">
+            <header class="o_ht_card__head">
+                <div>
+                    <h3 class="o_ht_card__title" t-esc="card.title"/>
+                    <div t-if="card.subtitle" class="o_ht_card__subtitle" t-esc="card.subtitle"/>
+                </div>
+                <span t-if="card.state" t-attf-class="o_ht_badge {{ toneFor(card.state) }}"
+                      t-esc="label(card.state)"/>
+            </header>
+
+            <div t-if="card.chips and card.chips.length" class="o_ht_chips">
+                <span t-foreach="card.chips" t-as="chip" t-key="chip_index"
+                      class="o_ht_chip" t-esc="chip"/>
+            </div>
+
+            <div t-if="card.rating" class="o_ht_rating">
+                <i class="fa fa-star" title="Rating"/>
+                <span t-esc="num(card.rating)"/>
+                <span class="o_ht_rating__max">/ 5</span>
+            </div>
+
+            <div t-if="card.progress_label" class="o_ht_progress">
+                <div class="o_ht_progress__label">
+                    <span t-esc="card.progress_label"/>
+                    <span><t t-esc="num(card.progress)"/>%</span>
+                </div>
+                <div class="o_ht_progress__track">
+                    <div class="o_ht_progress__fill"
+                         t-attf-style="width: {{ Math.min(card.progress, 100) }}%"/>
+                </div>
+            </div>
+
+            <footer t-if="card.metrics" class="o_ht_card__foot">
+                <div t-foreach="card.metrics" t-as="metric" t-key="metric.label" class="o_ht_metric">
+                    <span class="o_ht_metric__value" t-esc="num(metric.value)"/>
+                    <span class="o_ht_metric__label" t-esc="metric.label"/>
+                </div>
+            </footer>
+        </article>
+    </div>
+</t>
+
+<!-- Label + progress track, used for readiness, gauges and phase progress -->
+<t t-name="hr_training.MeterList">
+    <div class="o_ht_meters">
+        <div t-foreach="meters" t-as="meter" t-key="meter_index" class="o_ht_meter">
+            <div class="o_ht_meter__label">
+                <span t-esc="meter.label or meter.name"/>
+                <span t-if="meter.total !== undefined">
+                    <t t-esc="meter.done"/> / <t t-esc="meter.total"/>
+                </span>
+                <span t-else=""><t t-esc="num(meter.pct)"/>%</span>
+            </div>
+            <div class="o_ht_meter__track">
+                <div class="o_ht_meter__fill"
+                     t-attf-style="width: {{ Math.min(meter.pct !== undefined ? meter.pct : (meter.done / (meter.total or 1)) * 100, 100) }}%"/>
+            </div>
+        </div>
+    </div>
+</t>
+
+<!-- Big shortcut tiles, used by Reports and Configuration -->
+<t t-name="hr_training.TileGrid">
+    <div class="o_ht_tiles">
+        <button t-foreach="tiles" t-as="tile" t-key="tile.label" class="o_ht_tile"
+                t-on-click="() => this.openAction(tile.action)">
+            <span class="o_ht_tile__icon"><i t-attf-class="fa {{ tile.icon }}"/></span>
+            <span class="o_ht_tile__body">
+                <span class="o_ht_tile__label" t-esc="tile.label"/>
+                <span class="o_ht_tile__hint" t-esc="tile.hint"/>
+            </span>
+            <i class="fa fa-angle-right o_ht_tile__go"/>
+        </button>
+    </div>
+</t>
+
+
+<!-- ==================================================================
+     The workspace
+     ================================================================== -->
+<t t-name="hr_training.Workspace">
+    <!--
+        The root deliberately does NOT carry Odoo's "o_action" class: that rule
+        is `display: flex` at a higher specificity and would override the grid
+        below. The action manager is already height:100%, so this fills it.
+    -->
+    <div t-attf-class="o_ht_app {{ state.collapsed ? 'is-collapsed' : '' }}">
+
+        <!-- Sidebar -->
+        <aside class="o_ht_side">
+            <div class="o_ht_side__brand">
+                <span class="o_ht_side__mark">T</span>
+                <span class="o_ht_side__name">Training</span>
+                <button class="o_ht_side__toggle" t-on-click="toggleSidebar"
+                        title="Collapse the sidebar">
+                    <i t-attf-class="fa {{ state.collapsed ? 'fa-angle-right' : 'fa-angle-left' }}"/>
+                </button>
+            </div>
+
+            <nav class="o_ht_nav">
+                <button t-foreach="tabs" t-as="tab" t-key="tab.key"
+                        t-attf-class="o_ht_nav__item {{ tab.key === state.tab ? 'is-active' : '' }}"
+                        t-att-title="tab.label"
+                        t-on-click="() => this.selectTab(tab.key)">
+                    <i t-attf-class="fa {{ tab.icon }} o_ht_nav__icon"/>
+                    <span class="o_ht_nav__label" t-esc="tab.label"/>
+                    <span t-if="counterFor(tab.key)" class="o_ht_nav__count"
+                          t-esc="counterFor(tab.key)"/>
+                </button>
+            </nav>
+
+            <div class="o_ht_side__foot">
+                <div class="o_ht_side__section">Quick actions</div>
+                <button class="o_ht_quick"
+                        t-on-click="() => this.openAction('hr_training.action_hr_training_need')">
+                    <i class="fa fa-plus"/><span>New training need</span>
+                </button>
+                <button class="o_ht_quick"
+                        t-on-click="() => this.openAction('hr_training.action_hr_training_session')">
+                    <i class="fa fa-plus"/><span>New session</span>
+                </button>
+                <button class="o_ht_quick"
+                        t-on-click="() => this.openAction('hr_training.action_hr_training_course')">
+                    <i class="fa fa-plus"/><span>New course</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Content -->
+        <main class="o_ht_main">
+            <header class="o_ht_head">
+                <div class="o_ht_head__text">
+                    <h1 class="o_ht_head__title" t-esc="activeTab.label"/>
+                    <p class="o_ht_head__sub">
+                        <t t-esc="state.payload.employee_name"/>
+                        <span class="o_ht_dot">&#8226;</span>
+                        <t t-esc="state.payload.role_label"/>
+                        <t t-if="data.kpis">
+                            <span class="o_ht_dot">&#8226;</span>
+                            <t t-esc="data.kpis.headcount"/> employees in scope
+                        </t>
+                    </p>
+                </div>
+                <div class="o_ht_head__tools">
+                    <select class="o_ht_select" t-on-change="onYearChange">
+                        <option t-foreach="years" t-as="y" t-key="y" t-att-value="y"
+                                t-att-selected="y === state.year ? 'selected' : false">
+                            <t t-esc="y"/>
+                        </option>
+                    </select>
+                    <button t-if="tabAction" class="o_ht_btn"
+                            t-on-click="() => this.openAction(tabAction)">
+                        <i class="fa fa-list-ul"/><span>Open in list</span>
+                    </button>
+                </div>
+            </header>
+
+            <div t-if="state.loading" class="o_ht_loading">
+                <i class="fa fa-circle-o-notch fa-spin"/><span>Loading...</span>
+            </div>
+
+            <div t-else="" class="o_ht_content">
+
+                <!-- ===================== Dashboard ===================== -->
+                <t t-if="state.tab === 'dashboard'">
+                    <div class="o_ht_kpis">
+                        <article t-foreach="kpis" t-as="kpi" t-key="kpi.key" class="o_ht_kpi"
+                                 t-on-click="() => this.openAction(kpi.action)">
+                            <header class="o_ht_kpi__head">
+                                <span class="o_ht_kpi__icon"><i t-attf-class="fa {{ kpi.icon }}"/></span>
+                                <span class="o_ht_kpi__label" t-esc="kpi.label"/>
+                            </header>
+                            <div class="o_ht_kpi__value">
+                                <t t-esc="kpi.value"/><span class="o_ht_kpi__unit" t-esc="kpi.unit"/>
+                            </div>
+                            <div t-attf-class="o_ht_kpi__delta {{ deltaClass(kpi.delta, kpi.deltaGood) }}">
+                                <i t-attf-class="fa {{ kpi.delta > 0 ? 'fa-arrow-up' : (kpi.delta &lt; 0 ? 'fa-arrow-down' : 'fa-minus') }}"/>
+                                <span t-esc="deltaLabel(kpi.delta)"/>
+                            </div>
+                            <svg t-if="kpi.spark and kpi.spark.length" class="o_ht_spark"
+                                 viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+                                <path t-att-d="sparkPath(kpi.spark)" fill="none"
+                                      stroke="currentColor" stroke-width="2"
+                                      stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <div t-elif="kpi.pct" class="o_ht_kpi__bar">
+                                <div class="o_ht_kpi__fill"
+                                     t-attf-style="width: {{ Math.min(kpi.pct, 100) }}%"/>
+                            </div>
+                            <div t-if="kpi.note" class="o_ht_kpi__note" t-esc="kpi.note"/>
+                        </article>
+                    </div>
+
+                    <div class="o_ht_panels">
+                        <!-- Employee -->
+                        <t t-if="state.payload.role === 'employee'">
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Upcoming courses'"/>
+                                <t t-call="hr_training.RowList">
+                                    <t t-set="rows" t-value="data.upcoming"/>
+                                    <t t-set="empty" t-value="'Nothing scheduled.'"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'My certificates'"/>
+                                <t t-call="hr_training.RowList">
+                                    <t t-set="rows" t-value="data.certificates"/>
+                                    <t t-set="empty" t-value="'No certificates yet.'"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'My skill gaps'"/>
+                                <t t-call="hr_training.MeterList">
+                                    <t t-set="meters" t-value="gapMeters"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'My training needs'"/>
+                                <t t-set="count" t-value="(data.needs or []).length"/>
+                                <t t-call="hr_training.RowList">
+                                    <t t-set="rows" t-value="data.needs"/>
+                                    <t t-set="empty" t-value="'No open requests.'"/>
+                                </t>
+                            </t>
+                        </t>
+
+                        <!-- Manager -->
+                        <t t-if="state.payload.role === 'manager'">
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Waiting for my approval'"/>
+                                <t t-set="count" t-value="data.awaiting_count"/>
+                                <t t-call="hr_training.RowList">
+                                    <t t-set="rows" t-value="data.awaiting_approval"/>
+                                    <t t-set="empty" t-value="'Nothing to approve.'"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Overdue mandatory training'"/>
+                                <t t-call="hr_training.RowList">
+                                    <t t-set="rows" t-value="data.overdue"/>
+                                    <t t-set="empty" t-value="'The team is compliant.'"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Certificates expiring'"/>
+                                <t t-call="hr_training.RowList">
+                                    <t t-set="rows" t-value="data.expiring"/>
+                                    <t t-set="empty" t-value="'Nothing expiring soon.'"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Team compliance'"/>
+                                <t t-call="hr_training.MeterList">
+                                    <t t-set="meters" t-value="data.heatmap or []"/>
+                                </t>
+                            </t>
+                        </t>
+
+                        <!-- Training officer -->
+                        <t t-if="state.payload.role === 'officer'">
+                            <section class="o_ht_panel o_ht_panel--wide">
+                                <div class="o_ht_stats">
+                                    <div class="o_ht_stat">
+                                        <div class="o_ht_stat__value" t-esc="data.counts.sessions_week"/>
+                                        <div class="o_ht_stat__label">sessions this week</div>
+                                    </div>
+                                    <div class="o_ht_stat">
+                                        <div class="o_ht_stat__value" t-esc="data.counts.needs_to_plan"/>
+                                        <div class="o_ht_stat__label">needs to plan</div>
+                                    </div>
+                                    <div class="o_ht_stat">
+                                        <div class="o_ht_stat__value" t-esc="data.counts.attendance_pending"/>
+                                        <div class="o_ht_stat__label">attendance to confirm</div>
+                                    </div>
+                                    <div class="o_ht_stat">
+                                        <div class="o_ht_stat__value" t-esc="data.counts.evaluations_pending"/>
+                                        <div class="o_ht_stat__label">evaluations pending</div>
+                                    </div>
+                                </div>
+                            </section>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Sessions this week'"/>
+                                <t t-call="hr_training.RowList">
+                                    <t t-set="rows" t-value="data.sessions_week"/>
+                                    <t t-set="empty" t-value="'Nothing in the next seven days.'"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Approved needs to plan'"/>
+                                <t t-set="count" t-value="data.counts.needs_to_plan"/>
+                                <t t-call="hr_training.RowList">
+                                    <t t-set="rows" t-value="data.needs_to_plan"/>
+                                    <t t-set="empty" t-value="'The planning queue is empty.'"/>
+                                </t>
+                            </t>
+                            <section class="o_ht_panel o_ht_panel--wide">
+                                <header class="o_ht_panel__head">
+                                    <h2 class="o_ht_panel__title">Attendance awaiting confirmation</h2>
+                                </header>
+                                <div class="o_ht_panel__body">
+                                    <t t-call="hr_training.RowList">
+                                        <t t-set="rows" t-value="data.attendance_pending"/>
+                                        <t t-set="empty" t-value="'All delivered sessions are confirmed.'"/>
+                                    </t>
+                                </div>
+                            </section>
+                        </t>
+
+                        <!-- Administrator -->
+                        <t t-if="state.payload.role === 'admin'">
+                            <section class="o_ht_panel o_ht_panel--wide">
+                                <header class="o_ht_panel__head">
+                                    <h2 class="o_ht_panel__title">Budget</h2>
+                                    <span class="o_ht_panel__count">
+                                        <t t-esc="num(data.budget.consumption)"/>% consumed
+                                    </span>
+                                </header>
+                                <div class="o_ht_stats">
+                                    <div class="o_ht_stat">
+                                        <div class="o_ht_stat__value" t-esc="num(data.budget.planned)"/>
+                                        <div class="o_ht_stat__label">planned</div>
+                                    </div>
+                                    <div class="o_ht_stat">
+                                        <div class="o_ht_stat__value" t-esc="num(data.budget.committed)"/>
+                                        <div class="o_ht_stat__label">committed</div>
+                                    </div>
+                                    <div class="o_ht_stat">
+                                        <div class="o_ht_stat__value" t-esc="num(data.budget.actual)"/>
+                                        <div class="o_ht_stat__label">actual</div>
+                                    </div>
+                                    <div class="o_ht_stat">
+                                        <div class="o_ht_stat__value" t-esc="num(data.budget.variance)"/>
+                                        <div class="o_ht_stat__label">variance</div>
+                                    </div>
+                                </div>
+                            </section>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Cost by department'"/>
+                                <t t-call="hr_training.BarList">
+                                    <t t-set="rows" t-value="data.by_department"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Cost by category'"/>
+                                <t t-call="hr_training.BarList">
+                                    <t t-set="rows" t-value="data.by_category"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Compliance split'"/>
+                                <t t-call="hr_training.BarList">
+                                    <t t-set="rows" t-value="complianceBars"/>
+                                    <t t-set="empty" t-value="'No mandatory requirements defined.'"/>
+                                </t>
+                            </t>
+                            <t t-call="hr_training.Panel">
+                                <t t-set="title" t-value="'Data readiness'"/>
+                                <t t-call="hr_training.MeterList">
+                                    <t t-set="meters" t-value="data.readiness or []"/>
+                                </t>
+                            </t>
+                        </t>
+                    </div>
+                </t>
+
+                <!-- ======================= Needs ======================= -->
+                <t t-if="state.tab === 'needs'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <div class="o_ht_panels">
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Open needs'"/>
+                            <t t-call="hr_training.RowList">
+                                <t t-set="rows" t-value="data.recent"/>
+                                <t t-set="empty" t-value="'No open needs.'"/>
+                            </t>
+                        </t>
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Training non-conformity'"/>
+                            <t t-call="hr_training.RowList">
+                                <t t-set="rows" t-value="data.nonconformity"/>
+                                <t t-set="empty" t-value="'No mandatory course is overdue.'"/>
+                            </t>
+                        </t>
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'By source'"/>
+                            <t t-call="hr_training.BarList"><t t-set="rows" t-value="data.by_source"/></t>
+                        </t>
+                    </div>
+                </t>
+
+                <!-- ======================= Plans ======================= -->
+                <t t-if="state.tab === 'plans'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <t t-call="hr_training.CardGrid">
+                        <t t-set="cards" t-value="data.cards"/>
+                        <t t-set="empty" t-value="'No training plan for this year yet.'"/>
+                    </t>
+                </t>
+
+                <!-- ====================== Sessions ====================== -->
+                <t t-if="state.tab === 'sessions'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+
+                    <div class="o_ht_panels o_ht_panels--cal">
+                        <section class="o_ht_panel o_ht_cal">
+                            <header class="o_ht_panel__head">
+                                <button class="o_ht_cal__nav" t-on-click="() => this.shiftMonth(-1)"
+                                        title="Previous month"><i class="fa fa-angle-left"/></button>
+                                <h2 class="o_ht_panel__title" t-esc="calendarLabel"/>
+                                <button class="o_ht_cal__nav" t-on-click="() => this.shiftMonth(1)"
+                                        title="Next month"><i class="fa fa-angle-right"/></button>
+                            </header>
+                            <div class="o_ht_cal__grid">
+                                <div class="o_ht_cal__dow" t-foreach="weekdays" t-as="dow"
+                                     t-key="dow" t-esc="dow"/>
+                                <t t-foreach="calendarWeeks" t-as="week" t-key="week.key">
+                                    <button t-foreach="week.days" t-as="day" t-key="day.iso"
+                                            t-attf-class="o_ht_cal__day {{ day.inMonth ? '' : 'is-out' }} {{ day.count ? 'has-events' : '' }} {{ day.isToday ? 'is-today' : '' }} {{ day.isSelected ? 'is-selected' : '' }}"
+                                            t-on-click="() => this.selectDay(day)">
+                                        <span t-esc="day.label"/>
+                                        <span t-if="day.count" class="o_ht_cal__dot"/>
+                                    </button>
+                                </t>
+                            </div>
+                            <div t-if="state.calDay" class="o_ht_cal__foot">
+                                <button class="o_ht_cal__clear"
+                                        t-on-click="() => { this.state.calDay = null; }">
+                                    Show the whole month
+                                </button>
+                            </div>
+                        </section>
+
+                        <section class="o_ht_panel">
+                            <header class="o_ht_panel__head">
+                                <h2 class="o_ht_panel__title" t-esc="daySessionsLabel"/>
+                                <span class="o_ht_panel__count" t-esc="daySessions.length"/>
+                            </header>
+                            <div class="o_ht_panel__body">
+                                <div t-if="!daySessions.length" class="o_ht_empty">
+                                    No session scheduled for this period.
+                                </div>
+                                <div t-foreach="daySessions" t-as="entry" t-key="entry.id"
+                                     class="o_ht_row"
+                                     t-on-click="() => this.openRecord(entry.model, entry.id)">
+                                    <span class="o_ht_cal__time" t-esc="entry.time"/>
+                                    <div class="o_ht_row__main">
+                                        <div class="o_ht_row__title" t-esc="entry.title"/>
+                                        <div class="o_ht_row__meta">
+                                            <t t-esc="entry.date_label or entry.date"/>
+                                            <t t-if="entry.instructor"> &#8226; <t t-esc="entry.instructor"/></t>
+                                            <t t-if="entry.location"> &#8226; <t t-esc="entry.location"/></t>
+                                        </div>
+                                    </div>
+                                    <div class="o_ht_row__side">
+                                        <span class="o_ht_row__value">
+                                            <t t-esc="entry.seats"/><t t-if="entry.capacity">/<t t-esc="entry.capacity"/></t>
+                                        </span>
+                                        <span t-attf-class="o_ht_badge {{ toneFor(entry.state) }}"
+                                              t-esc="label(entry.state)"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                </t>
+
+                <!-- ===================== Attendance ===================== -->
+                <t t-if="state.tab === 'attendance'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <div class="o_ht_panels">
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Rates'"/>
+                            <t t-call="hr_training.MeterList">
+                                <t t-set="meters" t-value="data.gauges or []"/>
+                            </t>
+                        </t>
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Awaiting instructor confirmation'"/>
+                            <t t-call="hr_training.RowList">
+                                <t t-set="rows" t-value="data.unconfirmed"/>
+                                <t t-set="empty" t-value="'All delivered sessions are confirmed.'"/>
+                            </t>
+                        </t>
+                        <section class="o_ht_panel o_ht_panel--wide">
+                            <header class="o_ht_panel__head">
+                                <h2 class="o_ht_panel__title">Latest attendance</h2>
+                            </header>
+                            <div class="o_ht_panel__body">
+                                <t t-call="hr_training.RowList">
+                                    <t t-set="rows" t-value="data.recent"/>
+                                    <t t-set="empty" t-value="'No attendance recorded this year.'"/>
+                                </t>
+                            </div>
+                        </section>
+                    </div>
+                </t>
+
+                <!-- ==================== Certificates ==================== -->
+                <t t-if="state.tab === 'certificates'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <div class="o_ht_panels">
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Expiring or expired'"/>
+                            <t t-call="hr_training.RowList">
+                                <t t-set="rows" t-value="data.expiring"/>
+                                <t t-set="empty" t-value="'Nothing expiring.'"/>
+                            </t>
+                        </t>
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Recently issued'"/>
+                            <t t-call="hr_training.RowList">
+                                <t t-set="rows" t-value="data.recent"/>
+                                <t t-set="empty" t-value="'No certificates yet.'"/>
+                            </t>
+                        </t>
+                    </div>
+                </t>
+
+                <!-- ======================= Skills ======================= -->
+                <t t-if="state.tab === 'skills'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <div class="o_ht_panels">
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Widest gaps'"/>
+                            <t t-call="hr_training.BarList">
+                                <t t-set="rows" t-value="data.top_gaps"/>
+                                <t t-set="empty" t-value="'No open skill gap.'"/>
+                            </t>
+                        </t>
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Development plans'"/>
+                            <t t-call="hr_training.MeterList">
+                                <t t-set="meters" t-value="idpMeters"/>
+                            </t>
+                        </t>
+                        <section class="o_ht_panel o_ht_panel--wide">
+                            <header class="o_ht_panel__head">
+                                <h2 class="o_ht_panel__title">Gaps against the position profile</h2>
+                            </header>
+                            <div class="o_ht_panel__body">
+                                <div t-if="!(data.gaps or []).length" class="o_ht_empty">
+                                    No gaps. Define job skill profiles under Configuration to populate this.
+                                </div>
+                                <div t-foreach="data.gaps or []" t-as="gap" t-key="gap.id"
+                                     class="o_ht_row"
+                                     t-on-click="() => this.openRecord(gap.model, gap.id)">
+                                    <div class="o_ht_row__main">
+                                        <div class="o_ht_row__title" t-esc="gap.title"/>
+                                        <div class="o_ht_row__meta" t-esc="gap.meta"/>
+                                    </div>
+                                    <div class="o_ht_gapbar">
+                                        <div class="o_ht_gapbar__track">
+                                            <div class="o_ht_gapbar__fill"
+                                                 t-attf-style="width: {{ gap.current }}%"/>
+                                            <div class="o_ht_gapbar__target"
+                                                 t-attf-style="left: {{ gap.required }}%"/>
+                                        </div>
+                                        <span class="o_ht_gapbar__value">
+                                            <t t-esc="gap.current"/> / <t t-esc="gap.required"/>
+                                        </span>
+                                    </div>
+                                    <div class="o_ht_row__side">
+                                        <span t-attf-class="o_ht_badge {{ toneFor(gap.status) }}"
+                                              t-esc="label(gap.status)"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </t>
+
+                <!-- ==================== Evaluations ==================== -->
+                <t t-if="state.tab === 'evaluations'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <div class="o_ht_panels">
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Average score by type'"/>
+                            <t t-call="hr_training.MeterList">
+                                <t t-set="meters" t-value="data.scores or []"/>
+                            </t>
+                        </t>
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Waiting for my answer'"/>
+                            <t t-set="count" t-value="(data.mine or []).length"/>
+                            <t t-call="hr_training.RowList">
+                                <t t-set="rows" t-value="data.mine"/>
+                                <t t-set="empty" t-value="'Nothing to answer.'"/>
+                            </t>
+                        </t>
+                    </div>
+                </t>
+
+                <!-- ====================== Courses ====================== -->
+                <t t-if="state.tab === 'courses'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <t t-call="hr_training.CardGrid">
+                        <t t-set="cards" t-value="data.cards"/>
+                        <t t-set="empty" t-value="'No course in the catalogue yet.'"/>
+                    </t>
+                    <div class="o_ht_panels">
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'By category'"/>
+                            <t t-call="hr_training.BarList"><t t-set="rows" t-value="data.by_category"/></t>
+                        </t>
+                    </div>
+                </t>
+
+                <!-- ==================== Instructors ==================== -->
+                <t t-if="state.tab === 'instructors'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <t t-call="hr_training.CardGrid">
+                        <t t-set="cards" t-value="data.cards"/>
+                        <t t-set="empty" t-value="'The instructor pool is empty.'"/>
+                    </t>
+                </t>
+
+                <!-- ====================== Budget ====================== -->
+                <t t-if="state.tab === 'budget'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <div class="o_ht_panels">
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Spend by department'"/>
+                            <t t-call="hr_training.BarList"><t t-set="rows" t-value="data.by_department"/></t>
+                        </t>
+                        <t t-call="hr_training.Panel">
+                            <t t-set="title" t-value="'Spend by category'"/>
+                            <t t-call="hr_training.BarList"><t t-set="rows" t-value="data.by_category"/></t>
+                        </t>
+                    </div>
+                    <t t-call="hr_training.CardGrid">
+                        <t t-set="cards" t-value="data.cards"/>
+                        <t t-set="empty" t-value="'No budget covers this year.'"/>
+                    </t>
+                </t>
+
+                <!-- ====================== Reports ====================== -->
+                <t t-if="state.tab === 'reports'">
+                    <t t-call="hr_training.TileGrid"><t t-set="tiles" t-value="data.tiles or []"/></t>
+                </t>
+
+                <!-- =================== Implementation =================== -->
+                <t t-if="state.tab === 'implementation'">
+                    <t t-call="hr_training.StatRow"><t t-set="stats" t-value="data.stats or []"/></t>
+                    <section class="o_ht_panel o_ht_panel--wide">
+                        <header class="o_ht_panel__head">
+                            <h2 class="o_ht_panel__title">Overall progress</h2>
+                            <span class="o_ht_panel__count"><t t-esc="num(data.overall)"/>%</span>
+                        </header>
+                        <div class="o_ht_panel__body">
+                            <t t-call="hr_training.MeterList">
+                                <t t-set="meters" t-value="phaseMeters"/>
+                            </t>
+                        </div>
+                    </section>
+                    <div class="o_ht_panels">
+                        <t t-foreach="data.groups or []" t-as="group" t-key="group.key">
+                            <section class="o_ht_panel">
+                                <header class="o_ht_panel__head">
+                                    <h2 class="o_ht_panel__title" t-esc="group.label"/>
+                                    <span class="o_ht_panel__count">
+                                        <t t-esc="group.done"/> / <t t-esc="group.total"/>
+                                    </span>
+                                </header>
+                                <div class="o_ht_panel__body">
+                                    <t t-call="hr_training.RowList">
+                                        <t t-set="rows" t-value="group.items"/>
+                                        <t t-set="empty" t-value="'No item in this phase.'"/>
+                                    </t>
+                                </div>
+                            </section>
+                        </t>
+                    </div>
+                </t>
+
+                <!-- ==================== Configuration ==================== -->
+                <t t-if="state.tab === 'configuration'">
+                    <t t-call="hr_training.TileGrid"><t t-set="tiles" t-value="data.tiles or []"/></t>
+                    <div class="o_ht_panels">
+                        <section class="o_ht_panel o_ht_panel--wide">
+                            <header class="o_ht_panel__head">
+                                <h2 class="o_ht_panel__title">Data readiness</h2>
+                            </header>
+                            <div class="o_ht_panel__body">
+                                <t t-call="hr_training.MeterList">
+                                    <t t-set="meters" t-value="data.readiness or []"/>
+                                </t>
+                            </div>
+                        </section>
+                    </div>
+                </t>
+
+            </div>
+        </main>
+    </div>
+</t>
+
+</templates>

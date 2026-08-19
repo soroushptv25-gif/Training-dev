@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================== Campaigns ========================== -->
+    <record id="view_hr_training_need_campaign_tree" model="ir.ui.view">
+        <field name="name">hr.training.need.campaign.tree</field>
+        <field name="model">hr.training.need.campaign</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Needs Assessment Campaigns">
+                <field name="name"/>
+                <field name="year"/>
+                <field name="source"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="need_count"/>
+                <field name="approved_count"/>
+                <field name="completion_pct" widget="progressbar"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'open'"
+                       decoration-success="state == 'closed'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_need_campaign_form" model="ir.ui.view">
+        <field name="name">hr.training.need.campaign.form</field>
+        <field name="model">hr.training.need.campaign</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Needs Assessment Campaign">
+                <header>
+                    <button name="action_open" type="object" string="Open Collection"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_review" type="object" string="Start Review"
+                            class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_close" type="object" string="Close"
+                            invisible="state not in ('open', 'review')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,open,review,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_needs" type="object" class="oe_stat_button"
+                                icon="fa-list">
+                            <field name="need_count" widget="statinfo" string="Needs"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Annual Needs Assessment 2026"/></h1>
+                    </div>
+                    <group>
+                        <group string="Scope">
+                            <field name="year"/>
+                            <field name="source"/>
+                            <field name="department_ids" widget="many2many_tags"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Window">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="submitted_count" readonly="1"/>
+                            <field name="approved_count" readonly="1"/>
+                            <field name="planned_count" readonly="1"/>
+                            <field name="completion_pct" widget="progressbar" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Instructions" name="instructions">
+                            <field name="description"/>
+                        </page>
+                        <page string="Needs" name="needs">
+                            <field name="need_ids" readonly="1">
+                                <tree class="o_hr_training_view">
+                                    <field name="name"/>
+                                    <field name="employee_id"/>
+                                    <field name="course_id"/>
+                                    <field name="priority" widget="priority"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_training_need_campaign" model="ir.actions.act_window">
+        <field name="name">Assessment Campaigns</field>
+        <field name="res_model">hr.training.need.campaign</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Launch a needs assessment</p>
+            <p>A campaign collects training needs across departments for a year,
+               on an annual, competency, performance or position basis.</p>
+        </field>
+    </record>
+
+    <!-- ============================ Needs ============================ -->
+    <record id="view_hr_training_need_kanban" model="ir.ui.view">
+        <field name="name">hr.training.need.kanban</field>
+        <field name="model">hr.training.need</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="course_id"/>
+                <field name="skill_id"/>
+                <field name="source"/>
+                <field name="priority"/>
+                <field name="state"/>
+                <field name="target_date"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title">
+                                    <t t-if="record.course_id.raw_value"><field name="course_id"/></t>
+                                    <t t-if="!record.course_id.raw_value"><field name="skill_id"/></t>
+                                </div>
+                                <span class="o_ht_ref"><field name="name"/></span>
+                            </div>
+                            <div class="o_ht_muted">
+                                <field name="employee_id"/>
+                                <span t-if="record.department_id.raw_value">
+                                    &#8226; <field name="department_id"/>
+                                </span>
+                            </div>
+                            <div class="o_ht_chips">
+                                <span class="o_ht_chip o_ht_chip--muted"><field name="source"/></span>
+                                <span class="o_ht_chip o_ht_chip--muted" t-if="record.target_date.raw_value">
+                                    by <field name="target_date"/>
+                                </span>
+                            </div>
+                            <div class="o_ht_card__foot">
+                                <field name="priority" widget="priority"/>
+                                <field name="activity_ids" widget="kanban_activity"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_training_need_tree" model="ir.ui.view">
+        <field name="name">hr.training.need.tree</field>
+        <field name="model">hr.training.need</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Training Needs" decoration-danger="priority == '2'"
+                  decoration-muted="state == 'rejected'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="job_id" optional="hide"/>
+                <field name="course_id"/>
+                <field name="skill_id" optional="hide"/>
+                <field name="source"/>
+                <field name="priority" widget="priority"/>
+                <field name="requested_date" optional="hide"/>
+                <field name="target_date" optional="show"/>
+                <field name="manager_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('draft', 'submitted')"
+                       decoration-warning="state == 'manager_approved'"
+                       decoration-success="state in ('officer_approved', 'planned', 'done')"
+                       decoration-danger="state == 'rejected'"/>
+                <field name="activity_ids" widget="list_activity" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_need_form" model="ir.ui.view">
+        <field name="name">hr.training.need.form</field>
+        <field name="model">hr.training.need</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Training Need">
+                <header>
+                    <button name="action_submit" type="object" string="Submit"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_manager_approve" type="object" string="Approve (Manager)"
+                            class="btn-primary"
+                            invisible="state != 'submitted' or requested_by_manager"
+                            groups="hr_training.group_training_manager"/>
+                    <button name="action_officer_approve" type="object" string="Approve (Officer)"
+                            class="btn-primary"
+                            invisible="state != 'manager_approved' and not (state == 'submitted' and requested_by_manager)"
+                            groups="hr_training.group_training_officer"/>
+                    <button name="action_plan" type="object" string="Plan Training"
+                            class="btn-primary" invisible="state != 'officer_approved'"
+                            groups="hr_training.group_training_officer"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state in ('draft', 'done', 'rejected')"
+                            groups="hr_training.group_training_manager"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state in ('draft', 'done')"
+                            groups="hr_training.group_training_officer"/>
+                    <field name="requested_by_manager" invisible="1"/>
+                    <field name="state" widget="statusbar" invisible="requested_by_manager"
+                           statusbar_visible="draft,submitted,manager_approved,officer_approved,planned,done"/>
+                    <field name="state" widget="statusbar" invisible="not requested_by_manager"
+                           statusbar_visible="draft,submitted,officer_approved,planned,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="not requested_by_manager">
+                        Raised by the line manager, so there is no manager approval
+                        step: the training officer is the only approver.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Who">
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                            <field name="manager_id"/>
+                        </group>
+                        <group string="What">
+                            <field name="source"/>
+                            <field name="campaign_id"/>
+                            <field name="course_id"/>
+                            <field name="skill_id"/>
+                            <field name="target_level_id" invisible="not skill_id"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                        <group string="When">
+                            <field name="requested_date"/>
+                            <field name="target_date"/>
+                        </group>
+                        <group string="Approval" invisible="state == 'draft'">
+                            <field name="approved_by_manager_id"/>
+                            <field name="manager_approval_date"/>
+                            <field name="approved_by_officer_id"/>
+                            <field name="officer_approval_date"/>
+                        </group>
+                    </group>
+                    <!-- Outside the two-column group: a text box inside one
+                         renders about sixty pixels wide. -->
+                    <separator string="Justification"/>
+                    <field name="justification" nolabel="1"
+                           placeholder="Why is this training needed?"/>
+
+                    <div invisible="state != 'rejected' and not rejection_reason">
+                        <separator string="Rejection Reason"/>
+                        <field name="rejection_reason" nolabel="1"/>
+                    </div>
+                    <group string="Outcome" invisible="state not in ('planned', 'done')">
+                        <field name="session_id"/>
+                        <field name="enrollment_id"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_need_search" model="ir.ui.view">
+        <field name="name">hr.training.need.search</field>
+        <field name="model">hr.training.need</field>
+        <field name="arch" type="xml">
+            <search string="Training Needs">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="course_id"/>
+                <field name="department_id"/>
+                <field name="campaign_id"/>
+                <filter name="filter_mine" string="My Needs"
+                        domain="[('employee_id.user_id', '=', uid)]"/>
+                <filter name="filter_my_team" string="My Team"
+                        domain="[('manager_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_to_approve" string="Waiting for Approval"
+                        domain="[('state', 'in', ('submitted', 'manager_approved'))]"/>
+                <filter name="filter_to_plan" string="Ready to Plan"
+                        domain="[('state', '=', 'officer_approved')]"/>
+                <filter name="filter_open" string="Open"
+                        domain="[('state', 'not in', ('done', 'rejected'))]"/>
+                <separator/>
+                <filter name="filter_high" string="High Priority" domain="[('priority', '=', '2')]"/>
+                <filter name="filter_nonconformity" string="Non-conformity"
+                        domain="[('source', '=', 'nonconformity')]"/>
+                <separator/>
+                <filter name="filter_this_year" string="This Year"
+                        domain="[('requested_date', '&gt;=', context_today().strftime('%Y-01-01'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_source" string="Source" context="{'group_by': 'source'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_need" model="ir.actions.act_window">
+        <field name="name">Training Needs</field>
+        <field name="res_model">hr.training.need</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_hr_training_need_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a training need</p>
+            <p>Needs come from the annual assessment, a competency gap, a performance
+               review, a position requirement, an ad-hoc request, or automatically
+               from a training non-conformity.</p>
+        </field>
+    </record>
+
+    <record id="action_hr_training_need_to_approve" model="ir.actions.act_window">
+        <field name="name">Needs to Approve</field>
+        <field name="res_model">hr.training.need</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="domain">[('state', 'in', ('submitted', 'manager_approved'))]</field>
+        <field name="search_view_id" ref="view_hr_training_need_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waiting on you</p>
+            <p>Training needs land here once an employee submits them, and leave once you or the training officer decide.</p>
+        </field>
+    </record>
+
+</odoo>

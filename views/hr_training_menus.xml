@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Navigation lives inside the workspace, not in the top menubar: the
+        sidebar of the client action carries one entry per section of the
+        module. Only the entry point and Configuration stay up here, so the
+        two never compete.
+    -->
+
+    <menuitem id="menu_hr_training_root"
+              name="Training"
+              web_icon="hr_training,static/description/icon.png"
+              sequence="76"
+              groups="hr_training.group_training_employee"/>
+
+    <menuitem id="menu_hr_training_dashboard"
+              name="Workspace"
+              parent="menu_hr_training_root"
+              action="action_hr_training_dashboard"
+              sequence="10"
+              groups="hr_training.group_training_employee"/>
+
+    <!-- Defined here rather than beside its wizard: menu parents must already
+         exist when the file loads, and this file loads last. -->
+    <menuitem id="menu_hr_training_request"
+              name="Request Training"
+              parent="menu_hr_training_root"
+              action="action_hr_training_request_wizard"
+              sequence="20"
+              groups="hr_training.group_training_manager"/>
+
+    <menuitem id="menu_hr_training_config"
+              name="Configuration"
+              parent="menu_hr_training_root"
+              sequence="90"
+              groups="hr_training.group_training_admin"/>
+    <menuitem id="menu_config_settings"
+              name="Settings"
+              parent="menu_hr_training_config"
+              action="base_setup.action_general_configuration"
+              sequence="0"/>
+    <menuitem id="menu_config_job_skill"
+              name="Job Skill Profiles"
+              parent="menu_hr_training_config"
+              action="action_hr_job_skill"
+              sequence="10"/>
+    <menuitem id="menu_config_requirement"
+              name="Training Matrix"
+              parent="menu_hr_training_config"
+              action="action_hr_training_requirement"
+              sequence="20"/>
+    <menuitem id="menu_config_course_category"
+              name="Course Categories"
+              parent="menu_hr_training_config"
+              action="action_hr_training_course_category"
+              sequence="30"/>
+    <menuitem id="menu_config_career_path"
+              name="Career Paths"
+              parent="menu_hr_training_config"
+              action="action_hr_career_path"
+              sequence="40"/>
+    <menuitem id="menu_config_skill_type"
+              name="Skill Types and Levels"
+              parent="menu_hr_training_config"
+              action="hr_skills.hr_skill_type_action"
+              sequence="50"/>
+
+</odoo>

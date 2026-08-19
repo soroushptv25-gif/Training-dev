@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="seq_hr_training_course" model="ir.sequence">
+            <field name="name">Training Course</field>
+            <field name="code">hr.training.course</field>
+            <field name="prefix">CRS/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_hr_training_session" model="ir.sequence">
+            <field name="name">Training Session</field>
+            <field name="code">hr.training.session</field>
+            <field name="prefix">TS/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_hr_training_need" model="ir.sequence">
+            <field name="name">Training Need</field>
+            <field name="code">hr.training.need</field>
+            <field name="prefix">TN/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_hr_training_certificate" model="ir.sequence">
+            <field name="name">Training Certificate</field>
+            <field name="code">hr.training.certificate</field>
+            <field name="prefix">CERT/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_hr_training_idp" model="ir.sequence">
+            <field name="name">Individual Development Plan</field>
+            <field name="code">hr.training.idp</field>
+            <field name="prefix">IDP/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

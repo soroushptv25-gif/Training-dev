@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_certificate_kanban" model="ir.ui.view">
+        <field name="name">hr.training.certificate.kanban</field>
+        <field name="model">hr.training.certificate</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="course_id"/>
+                <field name="issue_date"/>
+                <field name="expiry_date"/>
+                <field name="days_to_expiry"/>
+                <field name="has_expiry"/>
+                <field name="status"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click o_ht_card o_ht_card--cert o_ht_cert--#{record.status.raw_value}">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title"><field name="course_id"/></div>
+                                <span class="o_ht_ref"><field name="name"/></span>
+                            </div>
+                            <div class="o_ht_muted"><field name="employee_id"/></div>
+                            <div class="o_ht_chips">
+                                <span class="o_ht_chip o_ht_chip--muted">
+                                    issued <field name="issue_date"/>
+                                </span>
+                                <span t-if="record.has_expiry.raw_value"
+                                      t-attf-class="o_ht_chip o_ht_chip--#{record.status.raw_value}">
+                                    expires <field name="expiry_date"/>
+                                </span>
+                                <span t-if="!record.has_expiry.raw_value" class="o_ht_chip o_ht_chip--muted">
+                                    no expiry
+                                </span>
+                            </div>
+                            <div class="o_ht_card__foot">
+                                <span t-if="record.has_expiry.raw_value" class="o_ht_countdown">
+                                    <field name="days_to_expiry"/> days
+                                </span>
+                                <span t-attf-class="o_ht_state o_ht_state--#{record.status.raw_value}">
+                                    <field name="status"/>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_training_certificate_tree" model="ir.ui.view">
+        <field name="name">hr.training.certificate.tree</field>
+        <field name="model">hr.training.certificate</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Certificates"
+                  decoration-danger="status == 'expired'"
+                  decoration-warning="status == 'expiring_soon'"
+                  decoration-muted="status == 'revoked'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="course_id"/>
+                <field name="issue_date"/>
+                <field name="expiry_date"/>
+                <field name="days_to_expiry"/>
+                <field name="issuer" optional="hide"/>
+                <field name="institute_id" optional="hide"/>
+                <field name="session_id" optional="hide"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'valid'"
+                       decoration-warning="status == 'expiring_soon'"
+                       decoration-danger="status == 'expired'"
+                       decoration-muted="status == 'revoked'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_certificate_form" model="ir.ui.view">
+        <field name="name">hr.training.certificate.form</field>
+        <field name="model">hr.training.certificate</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Certificate">
+                <header>
+                    <button name="action_print" type="object" string="Print"/>
+                    <button name="action_renew" type="object" string="Renew"
+                            class="btn-primary"
+                            invisible="status not in ('expiring_soon', 'expired')"
+                            groups="hr_training.group_training_officer"/>
+                    <button name="action_revoke" type="object" string="Revoke"
+                            invisible="status == 'revoked'"
+                            groups="hr_training.group_training_officer"/>
+                    <button name="action_set_valid" type="object" string="Reinstate"
+                            invisible="status != 'revoked'"
+                            groups="hr_training.group_training_officer"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="valid,expiring_soon,expired"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Expired" bg_color="text-bg-danger"
+                            invisible="status != 'expired'"/>
+                    <widget name="web_ribbon" title="Revoked" bg_color="text-bg-secondary"
+                            invisible="status != 'revoked'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Holder">
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Training">
+                            <field name="course_id"/>
+                            <field name="session_id"/>
+                            <field name="enrollment_id"/>
+                            <field name="score" readonly="1"/>
+                        </group>
+                        <group string="Validity">
+                            <field name="issue_date"/>
+                            <field name="has_expiry"/>
+                            <field name="expiry_date" invisible="not has_expiry"
+                                   required="has_expiry"/>
+                            <field name="days_to_expiry" invisible="not has_expiry"/>
+                            <field name="alert_sent" readonly="1"/>
+                        </group>
+                        <group string="Issued By">
+                            <field name="issuer"/>
+                            <field name="institute_id"/>
+                            <field name="resume_line_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="File" name="file">
+                            <group>
+                                <field name="certificate_file" filename="certificate_filename"/>
+                                <field name="certificate_filename" invisible="1"/>
+                            </group>
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_certificate_search" model="ir.ui.view">
+        <field name="name">hr.training.certificate.search</field>
+        <field name="model">hr.training.certificate</field>
+        <field name="arch" type="xml">
+            <search string="Certificates">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="course_id"/>
+                <field name="department_id"/>
+                <filter name="filter_mine" string="Mine" domain="[('employee_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_valid" string="Valid" domain="[('status', '=', 'valid')]"/>
+                <filter name="filter_expiring" string="Expiring Soon"
+                        domain="[('status', '=', 'expiring_soon')]"/>
+                <filter name="filter_expired" string="Expired" domain="[('status', '=', 'expired')]"/>
+                <filter name="filter_revoked" string="Revoked" domain="[('status', '=', 'revoked')]"/>
+                <separator/>
+                <filter name="filter_expiring_90" string="Expiring in 90 Days"
+                        domain="[('expiry_date', '&lt;=', (context_today() + datetime.timedelta(days=90)).strftime('%Y-%m-%d')), ('expiry_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_expiry" string="Expiry Month" context="{'group_by': 'expiry_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_certificate" model="ir.actions.act_window">
+        <field name="name">Certificates</field>
+        <field name="res_model">hr.training.certificate</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_hr_training_certificate_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No certificates yet</p>
+            <p>Certificates are created when a participant passes. Expiry alerts are
+               raised ahead of time, and each certificate appears on the employee's
+               Resume tab.</p>
+        </field>
+    </record>
+
+    <record id="action_hr_training_certificate_expiring" model="ir.actions.act_window">
+        <field name="name">Certificate Status Report</field>
+        <field name="res_model">hr.training.certificate</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="search_view_id" ref="view_hr_training_certificate_search"/>
+        <field name="context">{'search_default_group_status': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No certificate to report on</p>
+            <p>Certificates appear here as soon as participants pass a course. They are grouped by status so expiring ones surface first.</p>
+        </field>
+    </record>
+
+</odoo>

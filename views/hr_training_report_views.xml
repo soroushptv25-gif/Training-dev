@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_report_pivot" model="ir.ui.view">
+        <field name="name">hr.training.report.pivot</field>
+        <field name="model">hr.training.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Training Analysis" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="date_start" interval="month" type="col"/>
+                <field name="attended_hours" type="measure"/>
+                <field name="cost" type="measure"/>
+                <field name="enrolled_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_hr_training_report_graph" model="ir.ui.view">
+        <field name="name">hr.training.report.graph</field>
+        <field name="model">hr.training.report</field>
+        <field name="arch" type="xml">
+            <!-- Month on the x axis so the default chart reads as a trend
+                 rather than one flat bar; each action adds a second grouping,
+                 which stacks. -->
+            <graph string="Training Analysis" type="bar" stacked="1" sample="1">
+                <field name="date_start" interval="month"/>
+                <field name="attended_hours" type="measure"/>
+                <field name="cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_hr_training_report_tree" model="ir.ui.view">
+        <field name="name">hr.training.report.tree</field>
+        <field name="model">hr.training.report</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Training Analysis" create="false">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="job_id" optional="show"/>
+                <field name="course_id"/>
+                <field name="category_id" optional="show"/>
+                <field name="delivery_type" optional="hide"/>
+                <field name="instructor_id" optional="hide"/>
+                <field name="date_start"/>
+                <field name="attended_hours" sum="Hours"/>
+                <field name="cost" widget="monetary" sum="Cost"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="score" optional="hide"/>
+                <field name="result"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_report_search" model="ir.ui.view">
+        <field name="name">hr.training.report.search</field>
+        <field name="model">hr.training.report</field>
+        <field name="arch" type="xml">
+            <search string="Training Analysis">
+                <field name="employee_id"/>
+                <field name="course_id"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <field name="instructor_id"/>
+                <filter name="filter_mine" string="Mine" domain="[('employee_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_passed" string="Passed" domain="[('result', '=', 'passed')]"/>
+                <filter name="filter_mandatory" string="Mandatory Courses"
+                        domain="[('is_mandatory', '=', True)]"/>
+                <filter name="filter_internal" string="Internal"
+                        domain="[('delivery_type', '=', 'internal')]"/>
+                <filter name="filter_external" string="External"
+                        domain="[('delivery_type', '=', 'external')]"/>
+                <separator/>
+                <filter name="filter_this_year" string="This Year"
+                        domain="[('year', '=', context_today().year)]"/>
+                <filter name="filter_date" string="Session Date" date="date_start"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_job" string="Position" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_instructor" string="Instructor" context="{'group_by': 'instructor_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date_start:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ===================== The seven HR reports ===================== -->
+
+    <!-- A82 completed courses -->
+    <record id="action_report_completed_courses" model="ir.actions.act_window">
+        <field name="name">Completed Courses</field>
+        <field name="res_model">hr.training.report</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="search_view_id" ref="view_hr_training_report_search"/>
+        <field name="domain">[('result', '=', 'passed')]</field>
+        <field name="context">{'search_default_group_course': 1, 'search_default_filter_this_year': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No course completed yet</p>
+            <p>Every passed enrolment, pivotable by course, employee, department and period.</p>
+        </field>
+    </record>
+
+    <!-- A86 training by position -->
+    <record id="action_report_training_by_position" model="ir.actions.act_window">
+        <field name="name">Training by Position</field>
+        <field name="res_model">hr.training.report</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="search_view_id" ref="view_hr_training_report_search"/>
+        <field name="context">{'search_default_group_job': 1, 'search_default_filter_this_year': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to analyse yet</p>
+            <p>Training hours and cost grouped by job position.</p>
+        </field>
+    </record>
+
+    <!-- A87 training by employee -->
+    <record id="action_report_training_by_employee" model="ir.actions.act_window">
+        <field name="name">Training by Employee</field>
+        <field name="res_model">hr.training.report</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="search_view_id" ref="view_hr_training_report_search"/>
+        <field name="context">{'search_default_group_employee': 1, 'search_default_filter_this_year': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to analyse yet</p>
+            <p>Training hours, cost and results per person.</p>
+        </field>
+    </record>
+
+    <!-- A88 training costs -->
+    <record id="action_report_training_costs" model="ir.actions.act_window">
+        <field name="name">Training Costs</field>
+        <field name="res_model">hr.training.report</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="search_view_id" ref="view_hr_training_report_search"/>
+        <field name="context">{'search_default_group_department': 1, 'search_default_filter_this_year': 1, 'graph_measure': 'cost'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No training spend recorded</p>
+            <p>Cost by department, category and month, straight from completed enrolments.</p>
+        </field>
+    </record>
+
+    <record id="action_hr_training_report" model="ir.actions.act_window">
+        <field name="name">Training Analysis</field>
+        <field name="res_model">hr.training.report</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="search_view_id" ref="view_hr_training_report_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No training data yet</p>
+            <p>One row per enrolment, with every dimension available for pivoting.</p>
+        </field>
+    </record>
+
+</odoo>

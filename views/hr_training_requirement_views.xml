@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        A column per position, a card per required course. The pivot behind it
+        is the literal matrix (positions down, courses across); this is the one
+        you actually maintain.
+    -->
+    <record id="view_hr_training_requirement_kanban" model="ir.ui.view">
+        <field name="name">hr.training.requirement.kanban</field>
+        <field name="model">hr.training.requirement</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="job_id" class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="job_id"/>
+                <field name="course_id"/>
+                <field name="department_id"/>
+                <field name="is_mandatory"/>
+                <field name="periodicity_months"/>
+                <field name="grace_days"/>
+                <field name="due_within_days_of_hire"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title"><field name="course_id"/></div>
+                                <span t-if="record.is_mandatory.raw_value"
+                                      class="o_ht_chip o_ht_chip--flag">Mandatory</span>
+                            </div>
+                            <div class="o_ht_muted" t-if="record.department_id.raw_value">
+                                <i class="fa fa-sitemap me-1" title="Department"/>
+                                <field name="department_id"/>
+                            </div>
+                            <div class="o_ht_chips">
+                                <span class="o_ht_chip">
+                                    <t t-if="record.periodicity_months.raw_value">
+                                        Repeats every <field name="periodicity_months"/> months
+                                    </t>
+                                    <t t-else="">One-off</t>
+                                </span>
+                                <span class="o_ht_chip" t-if="record.due_within_days_of_hire.raw_value">
+                                    Within <field name="due_within_days_of_hire"/> days of hire
+                                </span>
+                                <span class="o_ht_chip" t-if="record.grace_days.raw_value">
+                                    <field name="grace_days"/> days grace
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_training_requirement_tree" model="ir.ui.view">
+        <field name="name">hr.training.requirement.tree</field>
+        <field name="model">hr.training.requirement</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Training Matrix"
+                  editable="bottom" multi_edit="1" decoration-bf="is_mandatory">
+                <field name="job_id"/>
+                <field name="course_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="is_mandatory" widget="boolean_toggle"/>
+                <field name="periodicity_months"/>
+                <field name="grace_days" optional="hide"/>
+                <field name="due_within_days_of_hire" optional="hide"/>
+                <field name="notes" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_requirement_form" model="ir.ui.view">
+        <field name="name">hr.training.requirement.form</field>
+        <field name="model">hr.training.requirement</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Training Requirement">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="course_id" string="Required Course"/>
+                        <h1><field name="course_id" options="{'no_create': True}"/></h1>
+                    </div>
+                    <group>
+                        <group string="Applies To">
+                            <field name="job_id"/>
+                            <field name="department_id"
+                                   placeholder="Leave empty for every department"/>
+                            <field name="is_mandatory" widget="boolean_toggle"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="How Often">
+                            <field name="periodicity_months"/>
+                            <field name="grace_days"/>
+                            <field name="due_within_days_of_hire"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="status">
+                        A repeat interval turns this course into a refresher: once an
+                        employee passes it, the clock restarts and compliance falls due
+                        again after that many months.
+                    </div>
+                    <group>
+                        <field name="notes" nolabel="1" placeholder="Why this course is required..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_requirement_pivot" model="ir.ui.view">
+        <field name="name">hr.training.requirement.pivot</field>
+        <field name="model">hr.training.requirement</field>
+        <field name="arch" type="xml">
+            <pivot string="Training Matrix" sample="1">
+                <field name="job_id" type="row"/>
+                <field name="course_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_hr_training_requirement_search" model="ir.ui.view">
+        <field name="name">hr.training.requirement.search</field>
+        <field name="model">hr.training.requirement</field>
+        <field name="arch" type="xml">
+            <search string="Training Matrix">
+                <field name="job_id"/>
+                <field name="course_id"/>
+                <field name="department_id"/>
+                <filter name="filter_mandatory" string="Mandatory" domain="[('is_mandatory', '=', True)]"/>
+                <filter name="filter_recurring" string="Recurring" domain="[('periodicity_months', '>', 0)]"/>
+                <filter name="filter_onboarding" string="Onboarding Deadline"
+                        domain="[('due_within_days_of_hire', '>', 0)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_job" string="Position" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_requirement" model="ir.actions.act_window">
+        <field name="name">Training Matrix</field>
+        <field name="res_model">hr.training.requirement</field>
+        <field name="view_mode">kanban,pivot,tree,form</field>
+        <field name="search_view_id" ref="view_hr_training_requirement_search"/>
+        <!-- Explicitly empty: this used to default to grouping by position,
+             which collapsed the list into unreadable header rows. -->
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Build the training matrix</p>
+            <p>One line per position and course. A repeat interval turns the course
+               into a refresher and drives automatic non-conformity detection.</p>
+        </field>
+    </record>
+
+</odoo>

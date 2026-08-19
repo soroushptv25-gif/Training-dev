@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_evaluation_kanban" model="ir.ui.view">
+        <field name="name">hr.training.evaluation.kanban</field>
+        <field name="model">hr.training.evaluation</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="eval_type" class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="eval_type"/>
+                <field name="course_id"/>
+                <field name="employee_id"/>
+                <field name="instructor_id"/>
+                <field name="score_pct"/>
+                <field name="due_date"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title"><field name="course_id"/></div>
+                                <span t-attf-class="o_ht_state o_ht_state--#{record.state.raw_value}">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                            <div class="o_ht_muted">
+                                <field name="employee_id"/>
+                                <span t-if="record.instructor_id.raw_value">
+                                    &#8226; <field name="instructor_id"/>
+                                </span>
+                            </div>
+                            <div class="o_ht_progress" t-if="record.state.raw_value == 'done'">
+                                <div class="o_ht_progress__label">
+                                    <span>Score</span>
+                                    <span><field name="score_pct"/>%</span>
+                                </div>
+                                <div class="o_ht_progress__track">
+                                    <div class="o_ht_progress__fill"
+                                         t-attf-style="width: #{Math.min(record.score_pct.raw_value, 100)}%"/>
+                                </div>
+                            </div>
+                            <div class="o_ht_card__foot" t-if="record.due_date.raw_value">
+                                <span class="o_ht_muted">due <field name="due_date"/></span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_training_evaluation_tree" model="ir.ui.view">
+        <field name="name">hr.training.evaluation.tree</field>
+        <field name="model">hr.training.evaluation</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Evaluations" decoration-muted="state == 'expired'"
+                  decoration-success="state == 'done'">
+                <field name="eval_type"/>
+                <field name="session_id"/>
+                <field name="course_id" optional="show"/>
+                <field name="employee_id"/>
+                <field name="instructor_id" optional="show"/>
+                <field name="evaluator_id" optional="hide"/>
+                <field name="due_date"/>
+                <field name="eval_date" optional="hide"/>
+                <field name="rating" optional="show"/>
+                <field name="score_pct" widget="progressbar"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'pending'"
+                       decoration-warning="state == 'sent'"
+                       decoration-success="state == 'done'"/>
+                <button name="action_send" type="object" string="Send"
+                        icon="fa-paper-plane" title="Send the evaluation"
+                        invisible="state != 'pending'"/>
+                <button name="action_mark_done" type="object" string="Close"
+                        icon="fa-check" title="Mark as done"
+                        invisible="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_evaluation_form" model="ir.ui.view">
+        <field name="name">hr.training.evaluation.form</field>
+        <field name="model">hr.training.evaluation</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Evaluation">
+                <header>
+                    <button name="action_send" type="object" string="Send"
+                            class="btn-primary" invisible="state != 'pending'"/>
+                    <button name="action_open_survey" type="object" string="View Response"
+                            invisible="not user_input_id"/>
+                    <button name="action_mark_done" type="object" string="Mark Done"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,sent,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Subject">
+                            <field name="eval_type"/>
+                            <field name="session_id"/>
+                            <field name="course_id"/>
+                            <field name="enrollment_id"/>
+                        </group>
+                        <group string="Parties">
+                            <field name="employee_id"/>
+                            <field name="instructor_id" invisible="eval_type != 'instructor'"/>
+                            <field name="evaluator_id"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group string="Timing">
+                            <field name="due_date"/>
+                            <field name="eval_date"/>
+                        </group>
+                        <group string="Outcome">
+                            <field name="survey_id"/>
+                            <field name="user_input_id" readonly="1"/>
+                            <field name="rating" widget="radio" options="{'horizontal': true}"/>
+                            <field name="score"/>
+                            <field name="score_pct" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <group string="Comment">
+                        <field name="comment" nolabel="1" placeholder="Free-text feedback"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_evaluation_search" model="ir.ui.view">
+        <field name="name">hr.training.evaluation.search</field>
+        <field name="model">hr.training.evaluation</field>
+        <field name="arch" type="xml">
+            <search string="Evaluations">
+                <field name="course_id"/>
+                <field name="session_id"/>
+                <field name="employee_id"/>
+                <field name="instructor_id"/>
+                <filter name="filter_mine" string="For Me" domain="[('evaluator_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_exam" string="Exams" domain="[('eval_type', '=', 'exam')]"/>
+                <filter name="filter_satisfaction" string="Satisfaction"
+                        domain="[('eval_type', '=', 'satisfaction')]"/>
+                <filter name="filter_instructor" string="Instructor"
+                        domain="[('eval_type', '=', 'instructor')]"/>
+                <filter name="filter_effectiveness" string="Effectiveness"
+                        domain="[('eval_type', '=', 'effectiveness')]"/>
+                <separator/>
+                <filter name="filter_open" string="Open" domain="[('state', 'in', ('pending', 'sent'))]"/>
+                <filter name="filter_done" string="Answered" domain="[('state', '=', 'done')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by': 'eval_type'}"/>
+                    <filter name="group_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_session" string="Session" context="{'group_by': 'session_id'}"/>
+                    <filter name="group_instructor" string="Instructor" context="{'group_by': 'instructor_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hr_training_evaluation_pivot" model="ir.ui.view">
+        <field name="name">hr.training.evaluation.pivot</field>
+        <field name="model">hr.training.evaluation</field>
+        <field name="arch" type="xml">
+            <pivot string="Evaluation Results" sample="1">
+                <field name="course_id" type="row"/>
+                <field name="eval_type" type="col"/>
+                <field name="score_pct" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_hr_training_evaluation" model="ir.actions.act_window">
+        <field name="name">Evaluations</field>
+        <field name="res_model">hr.training.evaluation</field>
+        <field name="view_mode">kanban,tree,pivot,form</field>
+        <field name="search_view_id" ref="view_hr_training_evaluation_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No evaluations yet</p>
+            <p>Close a session and click "Send Evaluations" to raise the end-of-course
+               exam, the satisfaction survey, the instructor evaluation and the delayed
+               effectiveness review.</p>
+        </field>
+    </record>
+
+    <record id="action_hr_training_survey" model="ir.actions.act_window">
+        <field name="name">Surveys</field>
+        <field name="res_model">survey.survey</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No survey defined</p>
+            <p>Surveys drive the end-of-course exam, the satisfaction questionnaire, the instructor evaluation and the delayed effectiveness review.</p>
+        </field>
+    </record>
+
+</odoo>

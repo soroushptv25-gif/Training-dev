@@ -1,0 +1,1140 @@
+// ============================================================================
+// Training & Development - design system
+//
+// Three colours only, as specified: white surfaces, grey for structure and
+// shadow, blue for accent. Severity is carried by *weight* rather than hue --
+// solid blue for attention, a blue tint for warning, plain grey for neutral --
+// so the palette never grows a fourth colour.
+//
+// Every cell is a raised surface: 1px grey border, soft shadow, and a stronger
+// shadow with a slight lift on hover.
+// ============================================================================
+
+.o_ht_app,
+.o_hr_training_kanban,
+.o_hr_training_view {
+    --ht-white:      #ffffff;
+    --ht-canvas:     #f4f6f9;
+    --ht-canvas-2:   #eef1f6;
+
+    --ht-ink:        #101828;
+    --ht-ink-2:      #475467;
+    --ht-ink-3:      #667085;
+    --ht-line:       #e4e7ec;
+    --ht-line-2:     #d0d5dd;
+
+    --ht-blue:       #1668dc;
+    --ht-blue-dark:  #0b4fae;
+    --ht-blue-tint:  #e8f1fe;
+    --ht-blue-tint2: #cfe2fd;
+
+    --ht-s1: .25rem;
+    --ht-s2: .5rem;
+    --ht-s3: .75rem;
+    --ht-s4: 1rem;
+    --ht-s5: 1.5rem;
+    --ht-s6: 2rem;
+
+    --ht-radius:    .625rem;
+    --ht-radius-sm: .375rem;
+
+    --ht-shadow:    0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+    --ht-shadow-md: 0 4px 10px rgba(16, 24, 40, .08), 0 2px 4px rgba(16, 24, 40, .05);
+    --ht-shadow-lg: 0 10px 24px rgba(16, 24, 40, .12), 0 4px 8px rgba(16, 24, 40, .06);
+    --ht-ring:      0 0 0 3px var(--ht-blue-tint);
+}
+
+// Shared surface behaviour: the "raised cell with hover" the whole module uses.
+@mixin ht-cell {
+    background: var(--ht-white);
+    border: 1px solid var(--ht-line);
+    border-radius: var(--ht-radius);
+    box-shadow: var(--ht-shadow);
+    transition: box-shadow .16s ease, transform .16s ease, border-color .16s ease;
+}
+
+@mixin ht-cell-hover {
+    box-shadow: var(--ht-shadow-lg);
+    border-color: var(--ht-line-2);
+    transform: translateY(-2px);
+}
+
+// ============================================================================
+// Workspace shell
+// ============================================================================
+.o_ht_app {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    height: 100%;
+    overflow: hidden;
+    background: var(--ht-canvas);
+    color: var(--ht-ink);
+    font-size: .875rem;
+
+    &.is-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
+
+    @media (max-width: 900px) {
+        grid-template-columns: 64px minmax(0, 1fr);
+        &.is-collapsed { grid-template-columns: 64px minmax(0, 1fr); }
+    }
+}
+
+// ---------------------------------------------------------------- sidebar
+.o_ht_side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--ht-white);
+    border-inline-end: 1px solid var(--ht-line);
+    box-shadow: var(--ht-shadow);
+    z-index: 1;
+
+    &__brand {
+        display: flex;
+        align-items: center;
+        gap: var(--ht-s2);
+        padding: var(--ht-s4);
+        border-bottom: 1px solid var(--ht-line);
+    }
+
+    &__mark {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--ht-radius-sm);
+        background: var(--ht-blue);
+        color: #fff;
+        font-weight: 700;
+    }
+
+    &__name {
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: -.01em;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    &__toggle {
+        margin-inline-start: auto;
+        border: 1px solid var(--ht-line);
+        background: var(--ht-white);
+        color: var(--ht-ink-3);
+        border-radius: var(--ht-radius-sm);
+        width: 24px;
+        height: 24px;
+        line-height: 1;
+        cursor: pointer;
+        transition: box-shadow .16s ease, color .16s ease;
+
+        &:hover { color: var(--ht-blue); box-shadow: var(--ht-shadow-md); }
+    }
+
+    &__foot {
+        margin-top: auto;
+        padding: var(--ht-s3) var(--ht-s3) var(--ht-s4);
+        border-top: 1px solid var(--ht-line);
+    }
+
+    &__section {
+        font-size: .625rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--ht-ink-3);
+        padding: 0 var(--ht-s2) var(--ht-s2);
+    }
+}
+
+.o_ht_nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--ht-s3);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: var(--ht-s3);
+        width: 100%;
+        padding: .5rem .625rem;
+        border: 1px solid transparent;
+        border-radius: var(--ht-radius-sm);
+        background: transparent;
+        color: var(--ht-ink-2);
+        font-size: .8125rem;
+        font-weight: 500;
+        text-align: start;
+        cursor: pointer;
+        transition: background .14s ease, color .14s ease, box-shadow .14s ease;
+
+        &:hover {
+            background: var(--ht-canvas);
+            color: var(--ht-ink);
+            box-shadow: var(--ht-shadow);
+        }
+
+        &.is-active {
+            background: var(--ht-blue-tint);
+            border-color: var(--ht-blue-tint2);
+            color: var(--ht-blue-dark);
+            font-weight: 600;
+            box-shadow: var(--ht-shadow);
+        }
+    }
+
+    &__icon { width: 18px; text-align: center; flex: 0 0 auto; }
+
+    &__label {
+        flex: 1 1 auto;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__count {
+        flex: 0 0 auto;
+        min-width: 20px;
+        padding: 0 .35rem;
+        border-radius: 999px;
+        background: var(--ht-blue);
+        color: #fff;
+        font-size: .6875rem;
+        font-weight: 700;
+        text-align: center;
+    }
+}
+
+.o_ht_quick {
+    display: flex;
+    align-items: center;
+    gap: var(--ht-s2);
+    width: 100%;
+    padding: .35rem .625rem;
+    border: 0;
+    border-radius: var(--ht-radius-sm);
+    background: transparent;
+    color: var(--ht-ink-2);
+    font-size: .8125rem;
+    cursor: pointer;
+    transition: background .14s ease, color .14s ease;
+
+    &:hover { background: var(--ht-blue-tint); color: var(--ht-blue-dark); }
+    i { color: var(--ht-blue); }
+}
+
+// Collapsed sidebar: icons only
+.o_ht_app.is-collapsed,
+.o_ht_app {
+    @media (max-width: 900px) { --ht-collapse: 1; }
+}
+
+.o_ht_app.is-collapsed .o_ht_side,
+.o_ht_app .o_ht_side {
+    @media (max-width: 900px) {
+        .o_ht_side__name,
+        .o_ht_nav__label,
+        .o_ht_nav__count,
+        .o_ht_side__section,
+        .o_ht_quick span { display: none; }
+        .o_ht_nav__item, .o_ht_quick { justify-content: center; }
+    }
+}
+
+.o_ht_app.is-collapsed {
+    .o_ht_side__name,
+    .o_ht_nav__label,
+    .o_ht_nav__count,
+    .o_ht_side__section,
+    .o_ht_quick span { display: none; }
+    .o_ht_nav__item, .o_ht_quick { justify-content: center; }
+}
+
+// ---------------------------------------------------------------- main
+.o_ht_main {
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.o_ht_head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ht-s3);
+    padding: var(--ht-s4) var(--ht-s5);
+    background: var(--ht-white);
+    border-bottom: 1px solid var(--ht-line);
+
+    &__title {
+        margin: 0;
+        font-size: 1.375rem;
+        font-weight: 700;
+        letter-spacing: -.02em;
+    }
+
+    &__sub {
+        margin: .15rem 0 0;
+        font-size: .8125rem;
+        color: var(--ht-ink-3);
+    }
+
+    &__tools { display: flex; align-items: center; gap: var(--ht-s2); }
+}
+
+.o_ht_dot { margin: 0 .35rem; color: var(--ht-line-2); }
+
+.o_ht_select,
+.o_ht_btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ht-s2);
+    height: 34px;
+    padding: 0 .75rem;
+    border: 1px solid var(--ht-line);
+    border-radius: var(--ht-radius-sm);
+    background: var(--ht-white);
+    color: var(--ht-ink-2);
+    font-size: .8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: box-shadow .16s ease, border-color .16s ease, color .16s ease;
+
+    &:hover { box-shadow: var(--ht-shadow-md); border-color: var(--ht-line-2); color: var(--ht-ink); }
+    &:focus-visible { outline: 0; box-shadow: var(--ht-ring); }
+}
+
+.o_ht_btn i { color: var(--ht-blue); }
+
+.o_ht_content {
+    flex: 1 1 auto;
+    padding: var(--ht-s5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-s4);
+}
+
+.o_ht_loading {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ht-s2);
+    color: var(--ht-ink-3);
+}
+
+// ============================================================================
+// KPI cards
+// ============================================================================
+.o_ht_kpis {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--ht-s4);
+
+    @media (max-width: 1600px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1100px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 700px)  { grid-template-columns: 1fr; }
+}
+
+.o_ht_kpi {
+    @include ht-cell;
+    padding: var(--ht-s4);
+    cursor: pointer;
+    color: var(--ht-blue);
+
+    &:hover { @include ht-cell-hover; }
+
+    &__head { display: flex; align-items: center; gap: var(--ht-s2); }
+
+    &__icon {
+        width: 30px;
+        height: 30px;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--ht-blue-tint);
+        color: var(--ht-blue);
+        font-size: .8125rem;
+    }
+
+    &__label {
+        font-size: .75rem;
+        font-weight: 600;
+        color: var(--ht-ink-3);
+        line-height: 1.2;
+    }
+
+    &__value {
+        margin-top: var(--ht-s3);
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+        color: var(--ht-ink);
+    }
+
+    &__unit {
+        font-size: .875rem;
+        font-weight: 600;
+        color: var(--ht-ink-3);
+        margin-inline-start: .2rem;
+    }
+
+    &__delta {
+        margin-top: var(--ht-s1);
+        font-size: .75rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: .3rem;
+
+        &.is-good { color: var(--ht-blue); }
+        &.is-bad  { color: var(--ht-ink); }
+        &.is-flat { color: var(--ht-ink-3); }
+    }
+
+    &__bar {
+        margin-top: var(--ht-s3);
+        height: 6px;
+        border-radius: 999px;
+        background: var(--ht-canvas-2);
+        overflow: hidden;
+    }
+
+    &__fill { height: 100%; border-radius: 999px; background: var(--ht-blue); }
+
+    &__note {
+        margin-top: var(--ht-s2);
+        font-size: .6875rem;
+        font-weight: 600;
+        color: var(--ht-blue-dark);
+    }
+}
+
+.o_ht_spark {
+    display: block;
+    width: 100%;
+    height: 30px;
+    margin-top: var(--ht-s2);
+    color: var(--ht-blue);
+}
+
+// ============================================================================
+// Stat strip
+// ============================================================================
+.o_ht_stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--ht-s4);
+
+    @media (max-width: 900px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.o_ht_stat {
+    @include ht-cell;
+    padding: var(--ht-s4);
+    text-align: center;
+
+    &:hover { @include ht-cell-hover; }
+
+    &__value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+    }
+
+    &__label {
+        margin-top: var(--ht-s1);
+        font-size: .6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--ht-ink-3);
+    }
+}
+
+// ============================================================================
+// Panels
+// ============================================================================
+.o_ht_panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ht-s4);
+    align-items: start;
+
+    @media (max-width: 1100px) { grid-template-columns: 1fr; }
+}
+
+.o_ht_panel {
+    @include ht-cell;
+    overflow: hidden;
+
+    &:hover { @include ht-cell-hover; }
+
+    &--wide { grid-column: 1 / -1; }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ht-s2);
+        padding: var(--ht-s3) var(--ht-s4);
+        border-bottom: 1px solid var(--ht-line);
+        background: var(--ht-white);
+    }
+
+    &__title { margin: 0; font-size: .9375rem; font-weight: 600; }
+
+    &__count {
+        padding: .1rem .5rem;
+        border-radius: 999px;
+        background: var(--ht-blue-tint);
+        color: var(--ht-blue-dark);
+        font-size: .75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    &__body { padding: var(--ht-s2) 0; }
+}
+
+.o_ht_empty {
+    padding: var(--ht-s5) var(--ht-s4);
+    text-align: center;
+    color: var(--ht-ink-3);
+    font-size: .8125rem;
+}
+
+// ---------------------------------------------------------------- rows
+.o_ht_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ht-s3);
+    padding: var(--ht-s2) var(--ht-s4);
+    cursor: pointer;
+    border-inline-start: 3px solid transparent;
+    transition: background .14s ease, border-color .14s ease;
+
+    &:hover {
+        background: var(--ht-canvas);
+        border-inline-start-color: var(--ht-blue);
+    }
+
+    &__main { min-width: 0; flex: 1 1 auto; }
+
+    &__title {
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__meta {
+        font-size: .75rem;
+        color: var(--ht-ink-3);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__side {
+        display: flex;
+        align-items: center;
+        gap: var(--ht-s2);
+        white-space: nowrap;
+        flex: 0 0 auto;
+    }
+
+    &__value { font-size: .75rem; color: var(--ht-ink-2); font-weight: 600; }
+}
+
+// ---------------------------------------------------------------- badges
+// Severity by weight, not hue.
+.o_ht_badge {
+    display: inline-block;
+    padding: .1rem .45rem;
+    border-radius: 999px;
+    font-size: .6875rem;
+    font-weight: 700;
+    text-transform: capitalize;
+    border: 1px solid transparent;
+
+    &.is-ok     { background: var(--ht-blue-tint); color: var(--ht-blue-dark); }
+    &.is-soft   { background: var(--ht-white); color: var(--ht-blue); border-color: var(--ht-blue-tint2); }
+    &.is-strong { background: var(--ht-blue); color: #fff; }
+    &.is-muted  { background: var(--ht-canvas-2); color: var(--ht-ink-3); }
+}
+
+.o_ht_chips { display: flex; flex-wrap: wrap; gap: var(--ht-s1); }
+
+.o_ht_chip {
+    display: inline-block;
+    padding: .1rem .45rem;
+    border: 1px solid var(--ht-line);
+    border-radius: 999px;
+    font-size: .6875rem;
+    font-weight: 600;
+    color: var(--ht-ink-2);
+    background: var(--ht-white);
+}
+
+// ---------------------------------------------------------------- bars
+.o_ht_bars { display: flex; flex-direction: column; gap: var(--ht-s2); padding: var(--ht-s2) var(--ht-s4); }
+
+.o_ht_bar {
+    display: grid;
+    grid-template-columns: minmax(7rem, 12rem) 1fr auto;
+    align-items: center;
+    gap: var(--ht-s3);
+
+    &__name {
+        font-size: .8125rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__track {
+        height: 10px;
+        border-radius: 999px;
+        background: var(--ht-canvas-2);
+        overflow: hidden;
+    }
+
+    &__fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--ht-blue);
+        transition: width .2s ease;
+    }
+
+    &__value { font-size: .8125rem; font-weight: 600; text-align: end; }
+    &__meta { display: block; font-size: .6875rem; font-weight: 400; color: var(--ht-ink-3); }
+}
+
+// ---------------------------------------------------------------- meters
+.o_ht_meters { display: flex; flex-direction: column; gap: var(--ht-s3); padding: var(--ht-s3) var(--ht-s4); }
+
+.o_ht_meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-s1);
+
+    &__label {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--ht-s2);
+        font-size: .8125rem;
+
+        span:last-child { color: var(--ht-ink-3); font-weight: 600; white-space: nowrap; }
+    }
+
+    &__track { height: 8px; border-radius: 999px; background: var(--ht-canvas-2); overflow: hidden; }
+    &__fill  { height: 100%; border-radius: 999px; background: var(--ht-blue); transition: width .2s ease; }
+}
+
+// ---------------------------------------------------------------- gap bar
+.o_ht_gapbar {
+    display: flex;
+    align-items: center;
+    gap: var(--ht-s2);
+    flex: 0 0 220px;
+
+    @media (max-width: 900px) { display: none; }
+
+    &__track {
+        position: relative;
+        flex: 1 1 auto;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--ht-canvas-2);
+    }
+
+    &__fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--ht-blue);
+    }
+
+    &__target {
+        position: absolute;
+        top: -3px;
+        width: 2px;
+        height: 14px;
+        background: var(--ht-ink-2);
+        border-radius: 1px;
+    }
+
+    &__value { font-size: .75rem; font-weight: 600; color: var(--ht-ink-2); white-space: nowrap; }
+}
+
+// ============================================================================
+// Card grid
+// ============================================================================
+.o_ht_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--ht-s4);
+}
+
+.o_ht_card {
+    @include ht-cell;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-s3);
+    padding: var(--ht-s4);
+    cursor: pointer;
+
+    &:hover { @include ht-cell-hover; }
+
+    &__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--ht-s2);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: .9375rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    &__subtitle { font-size: .75rem; color: var(--ht-ink-3); margin-top: .1rem; }
+
+    &__foot {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--ht-s3);
+        margin-top: auto;
+        padding-top: var(--ht-s3);
+        border-top: 1px solid var(--ht-line);
+    }
+}
+
+.o_ht_metric {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+
+    &__value { font-weight: 700; font-size: .9375rem; }
+    &__label {
+        font-size: .625rem;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--ht-ink-3);
+    }
+}
+
+.o_ht_rating {
+    display: flex;
+    align-items: baseline;
+    gap: .3rem;
+    font-weight: 700;
+
+    i { color: var(--ht-blue); }
+    &__max { font-size: .75rem; font-weight: 500; color: var(--ht-ink-3); }
+}
+
+.o_ht_progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-s1);
+
+    &__label {
+        display: flex;
+        justify-content: space-between;
+        font-size: .75rem;
+        color: var(--ht-ink-3);
+        font-weight: 600;
+    }
+
+    &__track { height: 8px; border-radius: 999px; background: var(--ht-canvas-2); overflow: hidden; }
+    &__fill  { height: 100%; border-radius: 999px; background: var(--ht-blue); transition: width .2s ease; }
+}
+
+// ============================================================================
+// Tiles
+// ============================================================================
+.o_ht_tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--ht-s4);
+}
+
+.o_ht_tile {
+    @include ht-cell;
+    display: flex;
+    align-items: center;
+    gap: var(--ht-s3);
+    padding: var(--ht-s4);
+    text-align: start;
+    cursor: pointer;
+
+    &:hover { @include ht-cell-hover; }
+    &:focus-visible { outline: 0; box-shadow: var(--ht-ring); }
+
+    &__icon {
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--ht-radius-sm);
+        background: var(--ht-blue-tint);
+        color: var(--ht-blue);
+        font-size: 1rem;
+    }
+
+    &__body { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+    &__label { font-weight: 600; }
+    &__hint { font-size: .75rem; color: var(--ht-ink-3); }
+    &__go { color: var(--ht-ink-3); flex: 0 0 auto; }
+
+    &:hover &__go { color: var(--ht-blue); }
+}
+
+// ============================================================================
+// The same three colours in the regular Odoo views of this module.
+//
+// Odoo's own decorations are red/green/amber. Inside this module they are
+// remapped onto the blue/grey system so a user moving between the workspace
+// and a list never sees a fourth colour.
+// ============================================================================
+.o_hr_training_view {
+    .text-danger, .text-warning, .text-success, .text-info {
+        color: var(--ht-ink) !important;
+    }
+    .text-danger, .text-warning { font-weight: 600; }
+    .text-muted { color: var(--ht-ink-3) !important; }
+
+    .text-bg-danger, .bg-danger  { background-color: var(--ht-blue) !important; color: #fff !important; }
+    .text-bg-warning, .bg-warning { background-color: var(--ht-blue-tint) !important; color: var(--ht-blue-dark) !important; }
+    .text-bg-success, .bg-success { background-color: var(--ht-blue-tint) !important; color: var(--ht-blue-dark) !important; }
+    .text-bg-info, .bg-info      { background-color: var(--ht-canvas-2) !important; color: var(--ht-ink-2) !important; }
+
+    .o_progressbar_value { color: var(--ht-ink) !important; }
+    .progress-bar { background-color: var(--ht-blue) !important; }
+}
+
+// Kanban cards in this module: same raised cell as the workspace.
+.o_hr_training_kanban {
+    .o_kanban_record {
+        @include ht-cell;
+        overflow: hidden;
+        &:hover { @include ht-cell-hover; }
+    }
+
+    .o_ht_card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--ht-s2);
+        padding: var(--ht-s3) var(--ht-s4);
+        box-shadow: none;
+        border: 0;
+    }
+
+    // Flat flag; the old rotated corner ribbon escaped the card bounds.
+    .o_ht_chip--flag {
+        background: var(--ht-blue);
+        border-color: var(--ht-blue);
+        color: #fff;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .o_ht_card__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--ht-s2);
+    }
+
+    .o_ht_card__title { font-weight: 600; font-size: .9375rem; color: var(--ht-ink); }
+    .o_ht_ref { font-size: .75rem; color: var(--ht-ink-3); white-space: nowrap; }
+    .o_ht_muted { font-size: .8125rem; color: var(--ht-ink-3); }
+
+    .o_ht_chip {
+        &--internal, &--external { background: var(--ht-blue-tint); color: var(--ht-blue-dark); border-color: var(--ht-blue-tint2); }
+        &--valid, &--expiring_soon, &--expired, &--revoked { background: var(--ht-white); color: var(--ht-blue); border-color: var(--ht-blue-tint2); }
+        &--muted { background: var(--ht-white); color: var(--ht-ink-3); }
+    }
+
+    .o_ht_state {
+        font-size: .6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        color: var(--ht-ink-3);
+
+        &--available, &--done, &--valid, &--completed,
+        &--in_progress, &--confirmed, &--expiring_soon { color: var(--ht-blue); }
+        &--cancelled, &--expired, &--archived { color: var(--ht-ink); }
+    }
+
+    .o_ht_card__foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ht-s3);
+        padding-top: var(--ht-s2);
+        border-top: 1px solid var(--ht-line);
+    }
+
+    .o_ht_metric__value { font-weight: 700; font-size: .9375rem; }
+    .o_ht_metric__label { font-size: .625rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ht-ink-3); }
+
+    .o_ht_progress__fill.is-full { background: var(--ht-blue-dark); }
+
+    .o_ht_person { display: flex; gap: var(--ht-s3); align-items: flex-start; }
+    .o_ht_person__body { min-width: 0; display: flex; flex-direction: column; gap: var(--ht-s1); }
+
+    .o_ht_avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex: 0 0 auto;
+        border: 1px solid var(--ht-line);
+    }
+
+    .o_ht_stars {
+        display: flex;
+        align-items: center;
+        gap: var(--ht-s1);
+        font-weight: 600;
+
+        &::before { content: "\f005"; font-family: FontAwesome; color: var(--ht-blue); }
+    }
+
+    .o_ht_card--cert { border-inline-start: 3px solid var(--ht-line-2); }
+    .o_ht_cert--valid         { border-inline-start-color: var(--ht-blue-tint2); }
+    .o_ht_cert--expiring_soon { border-inline-start-color: var(--ht-blue); }
+    .o_ht_cert--expired       { border-inline-start-color: var(--ht-blue-dark); }
+    .o_ht_cert--revoked       { border-inline-start-color: var(--ht-line-2); }
+
+    .o_ht_countdown { font-size: .75rem; font-weight: 600; color: var(--ht-ink-2); }
+}
+
+// ============================================================================
+// Dark mode: swap the surfaces, keep the same blue.
+// ============================================================================
+.o_web_client.o_dark_mode {
+    .o_ht_app,
+    .o_hr_training_kanban,
+    .o_hr_training_view {
+        --ht-white:      #1d2939;
+        --ht-canvas:     #101828;
+        --ht-canvas-2:   #344054;
+        --ht-ink:        #f9fafb;
+        --ht-ink-2:      #d0d5dd;
+        --ht-ink-3:      #98a2b3;
+        --ht-line:       #344054;
+        --ht-line-2:     #475467;
+        --ht-blue-tint:  #16365f;
+        --ht-blue-tint2: #1d4a80;
+        --ht-blue:       #4a94f8;
+        --ht-blue-dark:  #a8cbfb;
+    }
+}
+
+// ============================================================================
+// Compact month calendar (Sessions tab)
+//
+// A full calendar view fills the screen for what is usually a handful of
+// sessions. This is a small grid: days carrying sessions are dotted, and
+// picking one lists them in the panel beside it.
+// ============================================================================
+.o_ht_panels--cal {
+    grid-template-columns: 320px minmax(0, 1fr);
+
+    @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+.o_ht_cal {
+    &__nav {
+        width: 26px;
+        height: 26px;
+        flex: 0 0 auto;
+        border: 1px solid var(--ht-line);
+        border-radius: var(--ht-radius-sm);
+        background: var(--ht-white);
+        color: var(--ht-ink-3);
+        line-height: 1;
+        cursor: pointer;
+        transition: color .14s ease, box-shadow .14s ease, border-color .14s ease;
+
+        &:hover {
+            color: var(--ht-blue);
+            border-color: var(--ht-blue-tint2);
+            box-shadow: var(--ht-shadow-md);
+        }
+    }
+
+    .o_ht_panel__head { justify-content: space-between; }
+    .o_ht_panel__title { flex: 1 1 auto; text-align: center; }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+        padding: var(--ht-s3);
+    }
+
+    &__dow {
+        text-align: center;
+        font-size: .625rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--ht-ink-3);
+        padding-bottom: var(--ht-s1);
+    }
+
+    &__day {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        border-radius: var(--ht-radius-sm);
+        background: transparent;
+        color: var(--ht-ink-2);
+        font-size: .8125rem;
+        cursor: default;
+        transition: background .12s ease, color .12s ease, box-shadow .12s ease;
+
+        &.is-out { color: var(--ht-line-2); }
+
+        &.has-events {
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--ht-blue-dark);
+            background: var(--ht-blue-tint);
+
+            &:hover { box-shadow: var(--ht-shadow-md); }
+        }
+
+        &.is-today { border-color: var(--ht-line-2); font-weight: 700; }
+
+        &.is-selected {
+            background: var(--ht-blue);
+            border-color: var(--ht-blue);
+            color: #fff;
+            box-shadow: var(--ht-shadow-md);
+        }
+    }
+
+    &__dot {
+        position: absolute;
+        bottom: 4px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--ht-blue);
+    }
+
+    &__day.is-selected &__dot,
+    &__day.is-selected .o_ht_cal__dot { background: #fff; }
+
+    &__foot {
+        padding: 0 var(--ht-s3) var(--ht-s3);
+        text-align: center;
+    }
+
+    &__clear {
+        border: 0;
+        background: transparent;
+        color: var(--ht-blue);
+        font-size: .75rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    &__time {
+        flex: 0 0 auto;
+        min-width: 3rem;
+        font-size: .75rem;
+        font-weight: 700;
+        color: var(--ht-blue-dark);
+    }
+}
+
+// Panels in a row line up rather than ending ragged: a short list beside a
+// long one used to leave the taller card hanging below its neighbour.
+.o_ht_panels {
+    align-items: stretch;
+
+    > .o_ht_panel { height: 100%; }
+}
+
+// ============================================================================
+// Career path: the "from -> to" move, on cards and on the form.
+// ============================================================================
+.o_ht_path {
+    display: flex;
+    align-items: center;
+    gap: var(--ht-s2);
+    flex-wrap: wrap;
+
+    &__node {
+        display: inline-flex;
+        align-items: center;
+        padding: .25rem .6rem;
+        border: 1px solid var(--ht-line);
+        border-radius: 999px;
+        background: var(--ht-white);
+        font-size: .8125rem;
+        font-weight: 600;
+        color: var(--ht-ink-2);
+
+        &--target {
+            background: var(--ht-blue-tint);
+            border-color: var(--ht-blue-tint2);
+            color: var(--ht-blue-dark);
+        }
+    }
+
+    &__arrow { color: var(--ht-blue); flex: 0 0 auto; }
+
+    &--form {
+        margin: 0 0 var(--ht-s4);
+        padding: var(--ht-s3);
+        border: 1px solid var(--ht-line);
+        border-radius: var(--ht-radius);
+        background: var(--ht-canvas);
+
+        .o_ht_path__node { padding: .15rem .5rem; }
+    }
+}
+
+// Odoo tags kanban cards with oe_kanban_color_N as soon as the view declares a
+// `color` field -- that is a twelve-colour rainbow (red, green, yellow...) and
+// it lands as a left border plus an ::after stripe. Neutralise it here so the
+// module keeps to white, grey and blue.
+.o_hr_training_kanban .o_kanban_renderer {
+    [class*="oe_kanban_color_"] {
+        border-left-color: var(--ht-line) !important;
+
+        &::after { background-color: transparent !important; }
+    }
+}

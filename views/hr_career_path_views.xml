@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        A career path is a move, so the card leads with it: from one position
+        to the next, then what the move costs in training and skill level.
+    -->
+    <record id="view_hr_career_path_kanban" model="ir.ui.view">
+        <field name="name">hr.career.path.kanban</field>
+        <field name="model">hr.career.path</field>
+        <field name="arch" type="xml">
+            <kanban class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="from_job_id"/>
+                <field name="to_job_id"/>
+                <field name="min_years_in_role"/>
+                <field name="course_count"/>
+                <field name="skill_count"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title"><field name="name"/></div>
+                            </div>
+
+                            <div class="o_ht_path">
+                                <span class="o_ht_path__node"><field name="from_job_id"/></span>
+                                <i class="fa fa-long-arrow-right o_ht_path__arrow" title="leads to"/>
+                                <span class="o_ht_path__node o_ht_path__node--target">
+                                    <field name="to_job_id"/>
+                                </span>
+                            </div>
+
+                            <div class="o_ht_chips" t-if="record.min_years_in_role.raw_value">
+                                <span class="o_ht_chip">
+                                    <field name="min_years_in_role"/> years in role
+                                </span>
+                            </div>
+
+                            <div class="o_ht_card__foot">
+                                <span class="o_ht_metric">
+                                    <span class="o_ht_metric__value"><field name="course_count"/></span>
+                                    <span class="o_ht_metric__label">courses</span>
+                                </span>
+                                <span class="o_ht_metric">
+                                    <span class="o_ht_metric__value"><field name="skill_count"/></span>
+                                    <span class="o_ht_metric__label">skills</span>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_career_path_tree" model="ir.ui.view">
+        <field name="name">hr.career.path.tree</field>
+        <field name="model">hr.career.path</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Career Paths">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="from_job_id"/>
+                <field name="to_job_id"/>
+                <field name="min_years_in_role"/>
+                <field name="course_count"/>
+                <field name="skill_count"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_career_path_form" model="ir.ui.view">
+        <field name="name">hr.career.path.form</field>
+        <field name="model">hr.career.path</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Career Path">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Career Path"/>
+                        <h1><field name="name" placeholder="e.g. Technician to Senior Technician"/></h1>
+                    </div>
+
+                    <div class="o_ht_path o_ht_path--form">
+                        <span class="o_ht_path__node">
+                            <field name="from_job_id" options="{'no_create': True}"
+                                   placeholder="From position"/>
+                        </span>
+                        <i class="fa fa-long-arrow-right o_ht_path__arrow" title="leads to"/>
+                        <span class="o_ht_path__node o_ht_path__node--target">
+                            <field name="to_job_id" options="{'no_create': True}"
+                                   placeholder="To position"/>
+                        </span>
+                    </div>
+
+                    <group>
+                        <group string="Eligibility">
+                            <field name="min_years_in_role"/>
+                            <field name="sequence"/>
+                            <field name="color" widget="color_picker"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Required Courses" name="courses">
+                            <field name="required_course_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Required Skills" name="skills">
+                            <field name="skill_ids">
+                                <tree class="o_hr_training_view" editable="bottom">
+                                    <field name="skill_type_id"/>
+                                    <field name="skill_id"/>
+                                    <field name="required_level_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"
+                                   placeholder="What else the move depends on..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_career_path_search" model="ir.ui.view">
+        <field name="name">hr.career.path.search</field>
+        <field name="model">hr.career.path</field>
+        <field name="arch" type="xml">
+            <search string="Career Paths">
+                <field name="name"/>
+                <field name="from_job_id"/>
+                <field name="to_job_id"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_from" string="From Position" context="{'group_by': 'from_job_id'}"/>
+                    <filter name="group_to" string="To Position" context="{'group_by': 'to_job_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_career_path" model="ir.actions.act_window">
+        <field name="name">Career Paths</field>
+        <field name="res_model">hr.career.path</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_hr_career_path_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Map a career path</p>
+            <p>From one position to the next, with the courses and skill levels the
+               move requires. Development plans can be built from a path.</p>
+        </field>
+    </record>
+
+</odoo>

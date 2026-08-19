@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_budget_tree" model="ir.ui.view">
+        <field name="name">hr.training.budget.tree</field>
+        <field name="model">hr.training.budget</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Training Budgets"
+                  decoration-danger="variance_amount &lt; 0"
+                  decoration-success="state == 'confirmed' and variance_amount &gt;= 0">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="planned_amount" widget="monetary" sum="Planned"/>
+                <field name="committed_amount" widget="monetary"/>
+                <field name="actual_amount" widget="monetary"/>
+                <field name="variance_amount" widget="monetary"/>
+                <field name="variance_pct" widget="percentage" optional="show"/>
+                <field name="consumption_pct" widget="progressbar"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"
+                       decoration-muted="state == 'closed'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_budget_form" model="ir.ui.view">
+        <field name="name">hr.training.budget.form</field>
+        <field name="model">hr.training.budget</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Training Budget">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_close" type="object" string="Close"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_variance" type="object" class="oe_stat_button"
+                                icon="fa-bar-chart" string="Variance"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Training Budget 2026"/></h1>
+                    </div>
+                    <group>
+                        <group string="Period">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Position">
+                            <field name="planned_amount" widget="monetary"/>
+                            <field name="committed_amount" widget="monetary"/>
+                            <field name="actual_amount" widget="monetary"/>
+                            <field name="variance_amount" widget="monetary"
+                                   decoration-danger="variance_amount &lt; 0"/>
+                            <field name="variance_pct" widget="percentage"/>
+                            <field name="consumption_pct" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Budget Lines" name="lines">
+                            <field name="line_ids">
+                                <tree class="o_hr_training_view" editable="bottom" decoration-danger="variance_amount &lt; 0">
+                                    <field name="department_id"/>
+                                    <field name="category_id"/>
+                                    <field name="period"/>
+                                    <field name="planned_amount" widget="monetary" sum="Planned"/>
+                                    <field name="actual_amount" widget="monetary"/>
+                                    <field name="variance_amount" widget="monetary"/>
+                                    <field name="variance_pct" widget="percentage"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="note" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Training Plans" name="plans">
+                            <field name="plan_ids" readonly="1">
+                                <tree class="o_hr_training_view">
+                                    <field name="name"/>
+                                    <field name="plan_type"/>
+                                    <field name="year"/>
+                                    <field name="planned_cost" widget="monetary"/>
+                                    <field name="actual_cost" widget="monetary"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="achievement_pct" widget="progressbar"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_training_budget" model="ir.actions.act_window">
+        <field name="name">Training Budget</field>
+        <field name="res_model">hr.training.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Set the annual training budget</p>
+            <p>Planned amounts are entered per department, category and quarter.
+               Actuals come from completed enrolments, and the variance follows.</p>
+        </field>
+    </record>
+
+    <!-- Variance report on budget lines -->
+    <record id="view_hr_training_budget_line_tree" model="ir.ui.view">
+        <field name="name">hr.training.budget.line.tree</field>
+        <field name="model">hr.training.budget.line</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Budget Variance" create="false" decoration-danger="variance_amount &lt; 0">
+                <field name="budget_id"/>
+                <field name="department_id"/>
+                <field name="category_id"/>
+                <field name="period"/>
+                <field name="planned_amount" widget="monetary" sum="Planned"/>
+                <field name="actual_amount" widget="monetary"/>
+                <field name="variance_amount" widget="monetary"/>
+                <field name="variance_pct" widget="percentage"/>
+                <field name="currency_id" column_invisible="True"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_budget_line_pivot" model="ir.ui.view">
+        <field name="name">hr.training.budget.line.pivot</field>
+        <field name="model">hr.training.budget.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Budget Variance" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="period" type="col"/>
+                <field name="planned_amount" type="measure"/>
+                <field name="actual_amount" type="measure"/>
+                <field name="variance_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_hr_training_budget_line" model="ir.actions.act_window">
+        <field name="name">Budget Variance</field>
+        <field name="res_model">hr.training.budget.line</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No budget line yet</p>
+            <p>Planned amounts are entered per department, category and quarter. Actuals come from completed enrolments.</p>
+        </field>
+    </record>
+
+</odoo>

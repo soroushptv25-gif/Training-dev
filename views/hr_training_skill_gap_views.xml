@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_skill_gap_tree" model="ir.ui.view">
+        <field name="name">hr.training.skill.gap.tree</field>
+        <field name="model">hr.training.skill.gap</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Skill Gaps" create="false" delete="false"
+                  decoration-danger="gap_status == 'missing'"
+                  decoration-warning="gap_status == 'partial'"
+                  decoration-bf="is_critical">
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="job_id" optional="show"/>
+                <field name="skill_type_id" optional="hide"/>
+                <field name="skill_id"/>
+                <field name="required_level_id"/>
+                <field name="current_level_id"/>
+                <field name="current_progress" widget="progressbar" optional="show"/>
+                <field name="gap_progress" sum="Total gap"/>
+                <field name="is_critical"/>
+                <field name="gap_status" widget="badge"
+                       decoration-success="gap_status == 'met'"
+                       decoration-warning="gap_status == 'partial'"
+                       decoration-danger="gap_status == 'missing'"/>
+                <button name="action_create_need" type="object" string="Raise Need"
+                        icon="fa-plus-circle" title="Create a training need"
+                        invisible="gap_status == 'met'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_skill_gap_form" model="ir.ui.view">
+        <field name="name">hr.training.skill.gap.form</field>
+        <field name="model">hr.training.skill.gap</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Skill Gap" create="false" edit="false">
+                <header>
+                    <button name="action_create_need" type="object" string="Raise Training Need"
+                            class="btn-primary" invisible="gap_status == 'met'"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Employee">
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                        </group>
+                        <group string="Skill">
+                            <field name="skill_type_id"/>
+                            <field name="skill_id"/>
+                            <field name="is_critical"/>
+                            <field name="gap_status"/>
+                        </group>
+                        <group string="Level">
+                            <field name="required_level_id"/>
+                            <field name="required_progress" widget="progressbar"/>
+                            <field name="current_level_id"/>
+                            <field name="current_progress" widget="progressbar"/>
+                            <field name="gap_progress"/>
+                        </group>
+                    </group>
+                    <group string="Recommended Courses">
+                        <field name="recommended_course_ids" nolabel="1" widget="many2many_tags"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_skill_gap_pivot" model="ir.ui.view">
+        <field name="name">hr.training.skill.gap.pivot</field>
+        <field name="model">hr.training.skill.gap</field>
+        <field name="arch" type="xml">
+            <pivot string="Skill Gap Matrix" sample="1">
+                <field name="employee_id" type="row"/>
+                <field name="skill_id" type="col"/>
+                <field name="gap_progress" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_hr_training_skill_gap_graph" model="ir.ui.view">
+        <field name="name">hr.training.skill.gap.graph</field>
+        <field name="model">hr.training.skill.gap</field>
+        <field name="arch" type="xml">
+            <graph string="Skill Gaps" type="bar" sample="1">
+                <field name="skill_id"/>
+                <field name="gap_progress" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_hr_training_skill_gap_search" model="ir.ui.view">
+        <field name="name">hr.training.skill.gap.search</field>
+        <field name="model">hr.training.skill.gap</field>
+        <field name="arch" type="xml">
+            <search string="Skill Gaps">
+                <field name="employee_id"/>
+                <field name="skill_id"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <filter name="filter_mine" string="Mine" domain="[('employee_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_open" string="Open Gaps" domain="[('gap_status', '!=', 'met')]"/>
+                <filter name="filter_missing" string="Missing" domain="[('gap_status', '=', 'missing')]"/>
+                <filter name="filter_critical" string="Critical" domain="[('is_critical', '=', True)]"/>
+                <group expand="1" string="Group By">
+                    <filter name="group_status" string="Status" context="{'group_by': 'gap_status'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_job" string="Position" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_skill" string="Skill" context="{'group_by': 'skill_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_skill_gap" model="ir.actions.act_window">
+        <field name="name">Skill Gaps</field>
+        <field name="res_model">hr.training.skill.gap</field>
+        <field name="view_mode">tree,pivot,graph,form</field>
+        <field name="search_view_id" ref="view_hr_training_skill_gap_search"/>
+        <field name="context">{'search_default_filter_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No skill gaps</p>
+            <p>A gap is the required level for the position minus the employee's
+               current level. Define the position's skill profile under Configuration
+               to populate this list.</p>
+        </field>
+    </record>
+
+</odoo>

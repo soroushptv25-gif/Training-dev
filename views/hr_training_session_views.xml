@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_session_calendar" model="ir.ui.view">
+        <field name="name">hr.training.session.calendar</field>
+        <field name="model">hr.training.session</field>
+        <field name="arch" type="xml">
+            <calendar string="Training Sessions" date_start="date_start" date_stop="date_end"
+                      color="course_id" mode="month" quick_create="0" event_limit="5">
+                <field name="course_id" filters="1"/>
+                <field name="instructor_id" filters="1"/>
+                <field name="seats_taken"/>
+                <field name="capacity"/>
+                <field name="location"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_hr_training_session_kanban" model="ir.ui.view">
+        <field name="name">hr.training.session.kanban</field>
+        <field name="model">hr.training.session</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="course_id"/>
+                <field name="instructor_id"/>
+                <field name="date_start"/>
+                <field name="location"/>
+                <field name="seats_taken"/>
+                <field name="capacity"/>
+                <field name="seats_pct"/>
+                <field name="state"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title"><field name="course_id"/></div>
+                                <span class="o_ht_ref"><field name="name"/></span>
+                            </div>
+                            <div class="o_ht_muted">
+                                <i class="fa fa-calendar-o me-1" title="Date"/>
+                                <field name="date_start" widget="datetime"/>
+                            </div>
+                            <div class="o_ht_muted" t-if="record.location.raw_value">
+                                <i class="fa fa-map-marker me-1" title="Location"/>
+                                <field name="location"/>
+                            </div>
+                            <div class="o_ht_muted" t-if="record.instructor_id.raw_value">
+                                <i class="fa fa-user-o me-1" title="Instructor"/>
+                                <field name="instructor_id"/>
+                            </div>
+                            <div class="o_ht_progress" t-if="record.capacity.raw_value">
+                                <div class="o_ht_progress__label">
+                                    <span>Seats</span>
+                                    <span><field name="seats_taken"/> / <field name="capacity"/></span>
+                                </div>
+                                <div class="o_ht_progress__track">
+                                    <div t-attf-class="o_ht_progress__fill #{record.seats_pct.raw_value >= 100 ? 'is-full' : ''}"
+                                         t-attf-style="width: #{Math.min(record.seats_pct.raw_value, 100)}%"/>
+                                </div>
+                            </div>
+                            <div class="o_ht_card__foot">
+                                <span t-attf-class="o_ht_state o_ht_state--#{record.state.raw_value}">
+                                    <field name="state"/>
+                                </span>
+                                <field name="activity_ids" widget="kanban_activity"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_training_session_tree" model="ir.ui.view">
+        <field name="name">hr.training.session.tree</field>
+        <field name="model">hr.training.session</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Training Sessions" decoration-muted="state == 'cancelled'"
+                  decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="course_id"/>
+                <field name="date_start"/>
+                <field name="date_end" optional="hide"/>
+                <field name="duration_hours" widget="float_time" sum="Hours"/>
+                <field name="instructor_id" optional="show"/>
+                <field name="location" optional="show"/>
+                <field name="seats_taken"/>
+                <field name="capacity" optional="show"/>
+                <field name="seats_pct" widget="progressbar" optional="hide"/>
+                <field name="total_cost" widget="monetary" sum="Cost"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="attendance_confirmed" optional="hide"/>
+                <field name="plan_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_session_form" model="ir.ui.view">
+        <field name="name">hr.training.session.form</field>
+        <field name="model">hr.training.session</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Training Session">
+                <header>
+                    <button name="action_enroll" type="object" string="Enrol Participants"
+                            class="btn-primary" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_confirm" type="object" string="Confirm and Notify"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_start" type="object" string="Start"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_done" type="object" string="Close Session"
+                            class="btn-primary" invisible="state != 'in_progress'"/>
+                    <button name="action_confirm_attendance" type="object"
+                            string="Confirm Attendance"
+                            invisible="state != 'done' or attendance_confirmed"/>
+                    <button name="action_send_evaluations" type="object" string="Send Evaluations"
+                            invisible="state != 'done'"/>
+                    <button name="action_notify_attendees" type="object" string="Re-send Invitations"
+                            invisible="state in ('draft', 'cancelled')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_attendance" type="object" class="oe_stat_button"
+                                icon="fa-check-square-o">
+                            <field name="seats_taken" widget="statinfo" string="Participants"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Attendance Confirmed" bg_color="text-bg-success"
+                            invisible="not attendance_confirmed"/>
+                    <div class="oe_title">
+                        <label for="course_id" string="Course"/>
+                        <h1><field name="course_id" options="{'no_create': True}"/></h1>
+                        <h3 class="text-muted"><field name="name" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="Schedule">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration_hours" widget="float_time"/>
+                            <field name="location" placeholder="Room, address or platform"/>
+                            <field name="venue_partner_id"/>
+                        </group>
+                        <group string="Delivery">
+                            <field name="instructor_id"/>
+                            <field name="institute_id"/>
+                            <field name="plan_id"/>
+                            <field name="category_id" readonly="1"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                        <group string="Capacity">
+                            <field name="capacity"/>
+                            <field name="seats_taken"/>
+                            <field name="seats_available"/>
+                            <field name="seats_pct" widget="progressbar"/>
+                        </group>
+                        <group string="Cost">
+                            <field name="cost_basis"/>
+                            <field name="unit_cost" widget="monetary"/>
+                            <field name="total_cost" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Participants" name="participants">
+                            <field name="enrollment_ids" context="{'default_session_id': id}">
+                                <tree class="o_hr_training_view" editable="bottom" decoration-danger="attendance_status == 'absent'"
+                                      decoration-success="result == 'passed'">
+                                    <field name="employee_id"/>
+                                    <field name="department_id" optional="show" readonly="1"/>
+                                    <field name="attendance_status"/>
+                                    <field name="attended_hours"/>
+                                    <field name="absence_reason" optional="hide"/>
+                                    <field name="score"/>
+                                    <field name="max_score" readonly="1" optional="hide"/>
+                                    <field name="result"/>
+                                    <field name="instructor_confirmed" optional="hide"/>
+                                    <field name="certificate_id" readonly="1" optional="hide"/>
+                                    <field name="cost" widget="monetary" readonly="1" sum="Cost" optional="hide"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="state" widget="badge" readonly="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Results" name="results">
+                            <group>
+                                <group>
+                                    <field name="attendance_rate" widget="progressbar"/>
+                                    <field name="pass_rate" widget="progressbar"/>
+                                    <field name="satisfaction_avg"/>
+                                </group>
+                                <group>
+                                    <field name="attendance_confirmed" readonly="1"/>
+                                    <field name="confirmed_by_id" readonly="1"/>
+                                    <field name="confirm_date" readonly="1"/>
+                                    <field name="notification_sent" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Evaluations" name="evaluations">
+                            <field name="evaluation_ids" readonly="1">
+                                <tree class="o_hr_training_view">
+                                    <field name="eval_type"/>
+                                    <field name="employee_id"/>
+                                    <field name="evaluator_id"/>
+                                    <field name="due_date"/>
+                                    <field name="score_pct"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_session_search" model="ir.ui.view">
+        <field name="name">hr.training.session.search</field>
+        <field name="model">hr.training.session</field>
+        <field name="arch" type="xml">
+            <search string="Training Sessions">
+                <field name="name"/>
+                <field name="course_id"/>
+                <field name="instructor_id"/>
+                <field name="plan_id"/>
+                <field name="location"/>
+                <filter name="filter_upcoming" string="Upcoming"
+                        domain="[('date_start', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_running" string="Running"
+                        domain="[('state', 'in', ('confirmed', 'in_progress'))]"/>
+                <filter name="filter_done" string="Delivered" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="filter_attendance_pending" string="Attendance not Confirmed"
+                        domain="[('state', '=', 'done'), ('attendance_confirmed', '=', False)]"/>
+                <filter name="filter_seats_left" string="Seats Available"
+                        domain="[('seats_available', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="filter_this_month" string="This Month" date="date_start"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_instructor" string="Instructor" context="{'group_by': 'instructor_id'}"/>
+                    <filter name="group_plan" string="Plan" context="{'group_by': 'plan_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date_start:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_session" model="ir.actions.act_window">
+        <field name="name">Sessions</field>
+        <field name="res_model">hr.training.session</field>
+        <field name="view_mode">kanban,calendar,tree,form</field>
+        <field name="search_view_id" ref="view_hr_training_session_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Schedule a session</p>
+            <p>A session is one delivery of a course: date, place, instructor,
+               capacity and cost. Confirming it notifies the enrolled employees.</p>
+        </field>
+    </record>
+
+</odoo>

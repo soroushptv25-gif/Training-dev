@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Resume line type so certificates surface on the employee profile (A59) -->
+        <record id="resume_type_certification" model="hr.resume.line.type">
+            <field name="name">Training Certificate</field>
+            <field name="sequence">40</field>
+        </record>
+
+        <!-- ============================================================
+             Skill levels (A5) - a 1 to 5 scale on a Competency skill type
+             ============================================================ -->
+        <record id="skill_type_competency" model="hr.skill.type">
+            <field name="name">Job Competency</field>
+        </record>
+
+        <record id="skill_level_novice" model="hr.skill.level">
+            <field name="name">Novice</field>
+            <field name="skill_type_id" ref="skill_type_competency"/>
+            <field name="level_progress">20</field>
+            <field name="default_level" eval="True"/>
+        </record>
+        <record id="skill_level_basic" model="hr.skill.level">
+            <field name="name">Basic</field>
+            <field name="skill_type_id" ref="skill_type_competency"/>
+            <field name="level_progress">40</field>
+        </record>
+        <record id="skill_level_intermediate" model="hr.skill.level">
+            <field name="name">Intermediate</field>
+            <field name="skill_type_id" ref="skill_type_competency"/>
+            <field name="level_progress">60</field>
+        </record>
+        <record id="skill_level_advanced" model="hr.skill.level">
+            <field name="name">Advanced</field>
+            <field name="skill_type_id" ref="skill_type_competency"/>
+            <field name="level_progress">80</field>
+        </record>
+        <record id="skill_level_expert" model="hr.skill.level">
+            <field name="name">Expert</field>
+            <field name="skill_type_id" ref="skill_type_competency"/>
+            <field name="level_progress">100</field>
+        </record>
+
+        <!-- ============================================================
+             Course categories (A20-A23)
+             ============================================================ -->
+        <record id="course_category_mandatory" model="hr.training.course.category">
+            <field name="name">Mandatory</field>
+            <field name="code">MAND</field>
+            <field name="kind">mandatory</field>
+            <field name="sequence">10</field>
+            <field name="color">1</field>
+            <field name="default_validity_months">12</field>
+        </record>
+        <record id="course_category_refresher" model="hr.training.course.category">
+            <field name="name">Refresher</field>
+            <field name="code">REFR</field>
+            <field name="kind">refresher</field>
+            <field name="sequence">20</field>
+            <field name="color">3</field>
+            <field name="default_validity_months">24</field>
+        </record>
+        <record id="course_category_individual" model="hr.training.course.category">
+            <field name="name">Individual Development</field>
+            <field name="code">INDV</field>
+            <field name="kind">individual</field>
+            <field name="sequence">30</field>
+            <field name="color">4</field>
+        </record>
+        <record id="course_category_managerial" model="hr.training.course.category">
+            <field name="name">Managerial</field>
+            <field name="code">MGMT</field>
+            <field name="kind">managerial</field>
+            <field name="sequence">40</field>
+            <field name="color">6</field>
+        </record>
+        <record id="course_category_skill" model="hr.training.course.category">
+            <field name="name">Skill</field>
+            <field name="code">SKIL</field>
+            <field name="kind">skill</field>
+            <field name="sequence">50</field>
+            <field name="color">10</field>
+        </record>
+
+        <!-- ============================================================
+             Implementation checklist (sections 10 and 11)
+             ============================================================ -->
+        <record id="checklist_uat_course" model="hr.training.checklist">
+            <field name="name">Test course definition</field>
+            <field name="phase">uat</field>
+            <field name="sequence">10</field>
+            <field name="reference">A97</field>
+        </record>
+        <record id="checklist_uat_assignment" model="hr.training.checklist">
+            <field name="name">Test employee assignment</field>
+            <field name="phase">uat</field>
+            <field name="sequence">20</field>
+            <field name="reference">A98</field>
+        </record>
+        <record id="checklist_uat_attendance" model="hr.training.checklist">
+            <field name="name">Test attendance recording</field>
+            <field name="phase">uat</field>
+            <field name="sequence">30</field>
+            <field name="reference">A99</field>
+        </record>
+        <record id="checklist_uat_certificate" model="hr.training.checklist">
+            <field name="name">Test certificate recording</field>
+            <field name="phase">uat</field>
+            <field name="sequence">40</field>
+            <field name="reference">A100</field>
+        </record>
+        <record id="checklist_uat_expiry_alert" model="hr.training.checklist">
+            <field name="name">Test the certificate expiry alert</field>
+            <field name="phase">uat</field>
+            <field name="sequence">50</field>
+            <field name="reference">A101</field>
+        </record>
+        <record id="checklist_uat_reports" model="hr.training.checklist">
+            <field name="name">Test the training reports</field>
+            <field name="phase">uat</field>
+            <field name="sequence">60</field>
+            <field name="reference">A102</field>
+        </record>
+        <record id="checklist_signoff_training" model="hr.training.checklist">
+            <field name="name">Sign-off by the Training unit</field>
+            <field name="phase">signoff</field>
+            <field name="sequence">10</field>
+            <field name="reference">A103</field>
+        </record>
+        <record id="checklist_signoff_hr" model="hr.training.checklist">
+            <field name="name">Sign-off by the HR unit</field>
+            <field name="phase">signoff</field>
+            <field name="sequence">20</field>
+            <field name="reference">A104</field>
+        </record>
+        <record id="checklist_golive_lock" model="hr.training.checklist">
+            <field name="name">Lock the test data</field>
+            <field name="phase">golive</field>
+            <field name="sequence">10</field>
+            <field name="reference">A106</field>
+        </record>
+        <record id="checklist_golive_start" model="hr.training.checklist">
+            <field name="name">Start real course registration</field>
+            <field name="phase">golive</field>
+            <field name="sequence">20</field>
+            <field name="reference">A107</field>
+        </record>
+        <record id="checklist_golive_monitor" model="hr.training.checklist">
+            <field name="name">First-month monitoring</field>
+            <field name="phase">golive</field>
+            <field name="sequence">30</field>
+            <field name="reference">A108</field>
+        </record>
+        <record id="checklist_golive_docs" model="hr.training.checklist">
+            <field name="name">Hand over the deployment documentation</field>
+            <field name="phase">golive</field>
+            <field name="sequence">40</field>
+            <field name="reference">A109</field>
+        </record>
+
+        <!-- Pre-implementation prerequisites (section 1) -->
+        <record id="checklist_prereq_competencies" model="hr.training.checklist">
+            <field name="name">Define job competencies in Skills Management</field>
+            <field name="phase">prerequisite</field>
+            <field name="sequence">10</field>
+            <field name="reference">A3</field>
+        </record>
+        <record id="checklist_prereq_job_skills" model="hr.training.checklist">
+            <field name="name">Define the skills required for each position</field>
+            <field name="phase">prerequisite</field>
+            <field name="sequence">20</field>
+            <field name="reference">A4</field>
+        </record>
+        <record id="checklist_prereq_levels" model="hr.training.checklist">
+            <field name="name">Define skill levels</field>
+            <field name="phase">prerequisite</field>
+            <field name="sequence">30</field>
+            <field name="reference">A5</field>
+        </record>
+        <record id="checklist_prereq_employee_data" model="hr.training.checklist">
+            <field name="name">Complete personnel data in Employees</field>
+            <field name="phase">prerequisite</field>
+            <field name="sequence">40</field>
+            <field name="reference">A6</field>
+        </record>
+        <record id="checklist_prereq_credentials" model="hr.training.checklist">
+            <field name="name">Attach educational credentials to employee profiles</field>
+            <field name="phase">prerequisite</field>
+            <field name="sequence">50</field>
+            <field name="reference">A7</field>
+        </record>
+        <record id="checklist_prereq_career_path" model="hr.training.checklist">
+            <field name="name">Define the career development path</field>
+            <field name="phase">prerequisite</field>
+            <field name="sequence">60</field>
+            <field name="reference">A8</field>
+        </record>
+        <record id="checklist_prereq_department" model="hr.training.checklist">
+            <field name="name">Define the structure of the Training unit</field>
+            <field name="phase">prerequisite</field>
+            <field name="sequence">70</field>
+            <field name="reference">A9</field>
+        </record>
+        <record id="checklist_prereq_matrix" model="hr.training.checklist">
+            <field name="name">Define the training matrix by position</field>
+            <field name="phase">prerequisite</field>
+            <field name="sequence">80</field>
+            <field name="reference">A10</field>
+        </record>
+        <record id="checklist_prereq_mandatory" model="hr.training.checklist">
+            <field name="name">Determine the mandatory courses for each job</field>
+            <field name="phase">prerequisite</field>
+            <field name="sequence">90</field>
+            <field name="reference">A11</field>
+        </record>
+
+    </data>
+</odoo>

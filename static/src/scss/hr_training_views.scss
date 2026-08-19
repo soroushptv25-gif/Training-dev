@@ -1,0 +1,656 @@
+// ============================================================================
+// The design system, one level deeper.
+//
+// `body.o_hr_training_theme` is set by training_theme.js whenever a Training
+// record is on screen. Everything below is scoped to it, so Odoo's chrome is
+// only restyled inside this module and every other app is untouched.
+//
+// Same three colours as the workspace: white surfaces, grey structure and
+// shadow, one blue accent. Same raised cell with a hover lift.
+// ============================================================================
+
+body.o_hr_training_theme {
+    --ht-white:      #ffffff;
+    --ht-canvas:     #f4f6f9;
+    --ht-canvas-2:   #eef1f6;
+    --ht-ink:        #101828;
+    --ht-ink-2:      #475467;
+    --ht-ink-3:      #667085;
+    --ht-line:       #e4e7ec;
+    --ht-line-2:     #d0d5dd;
+    --ht-blue:       #1668dc;
+    --ht-blue-dark:  #0b4fae;
+    --ht-blue-tint:  #e8f1fe;
+    --ht-blue-tint2: #cfe2fd;
+    --ht-radius:     .625rem;
+    --ht-radius-sm:  .375rem;
+    --ht-shadow:     0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+    --ht-shadow-md:  0 4px 10px rgba(16, 24, 40, .08), 0 2px 4px rgba(16, 24, 40, .05);
+    --ht-shadow-lg:  0 10px 24px rgba(16, 24, 40, .12), 0 4px 8px rgba(16, 24, 40, .06);
+    --ht-ring:       0 0 0 3px var(--ht-blue-tint);
+
+    // ------------------------------------------------------------------
+    // Canvas
+    // ------------------------------------------------------------------
+    .o_action_manager,
+    .o_content,
+    .o_view_controller {
+        background-color: var(--ht-canvas);
+    }
+
+    // ------------------------------------------------------------------
+    // Control panel: breadcrumb, buttons, search
+    // ------------------------------------------------------------------
+    .o_control_panel {
+        background-color: var(--ht-white);
+        border-bottom: 1px solid var(--ht-line);
+        box-shadow: var(--ht-shadow);
+
+        .breadcrumb-item > a,
+        .o_breadcrumb .o_back_button {
+            color: var(--ht-blue);
+            font-weight: 500;
+
+            &:hover { color: var(--ht-blue-dark); text-decoration: none; }
+        }
+
+        .o_last_breadcrumb_item,
+        .o_breadcrumb .active {
+            color: var(--ht-ink);
+            font-weight: 600;
+        }
+    }
+
+    // Odoo's primary is purple; here it is the accent blue.
+    .btn-primary {
+        background-color: var(--ht-blue);
+        border-color: var(--ht-blue);
+        color: #fff;
+        box-shadow: var(--ht-shadow);
+        transition: background-color .14s ease, box-shadow .14s ease, transform .14s ease;
+
+        &:hover, &:focus, &:active, &:focus-visible {
+            background-color: var(--ht-blue-dark) !important;
+            border-color: var(--ht-blue-dark) !important;
+            box-shadow: var(--ht-shadow-md);
+            transform: translateY(-1px);
+        }
+    }
+
+    .btn-secondary,
+    .btn-outline-primary {
+        background-color: var(--ht-white);
+        border-color: var(--ht-line-2);
+        color: var(--ht-ink-2);
+        transition: box-shadow .14s ease, border-color .14s ease, color .14s ease;
+
+        &:hover, &:focus, &:active {
+            background-color: var(--ht-white) !important;
+            border-color: var(--ht-blue) !important;
+            color: var(--ht-blue) !important;
+            box-shadow: var(--ht-shadow-md);
+        }
+    }
+
+    .btn-link, a.o_form_uri { color: var(--ht-blue); }
+
+    .o_searchview,
+    .o_cp_searchview {
+        background-color: var(--ht-white);
+        border: 1px solid var(--ht-line-2);
+        border-radius: 999px;
+        box-shadow: var(--ht-shadow);
+        transition: box-shadow .14s ease, border-color .14s ease;
+
+        &:hover { border-color: var(--ht-blue-tint2); }
+        &:focus-within { border-color: var(--ht-blue); box-shadow: var(--ht-ring); }
+
+        .o_searchview_facet {
+            .o_searchview_facet_label { background-color: var(--ht-blue); }
+            border-color: var(--ht-blue-tint2);
+        }
+    }
+
+    .o_cp_switch_buttons .btn.active,
+    .o_switch_view.active {
+        color: var(--ht-blue);
+        background-color: var(--ht-blue-tint);
+        border-radius: var(--ht-radius-sm);
+    }
+
+    .o_pager_counter .o_pager_value { color: var(--ht-ink); }
+
+    // ------------------------------------------------------------------
+    // List view: a raised sheet, not a bare table
+    // ------------------------------------------------------------------
+    .o_list_view {
+        background-color: transparent;
+
+        .o_list_renderer {
+            background-color: var(--ht-white);
+            border: 1px solid var(--ht-line);
+            border-radius: var(--ht-radius);
+            box-shadow: var(--ht-shadow);
+            overflow: hidden;
+            margin: 1rem;
+        }
+
+        thead th {
+            background-color: var(--ht-canvas-2) !important;
+            border-bottom: 1px solid var(--ht-line) !important;
+            color: var(--ht-ink-3);
+            font-size: .6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            padding-top: .6rem;
+            padding-bottom: .6rem;
+        }
+
+        tbody tr.o_data_row {
+            border-bottom: 1px solid var(--ht-line);
+            transition: background-color .12s ease, box-shadow .12s ease;
+
+            > td { border-color: var(--ht-line); }
+
+            &:hover {
+                background-color: var(--ht-blue-tint) !important;
+                box-shadow: inset 3px 0 0 var(--ht-blue);
+            }
+
+            &.o_data_row_selected,
+            &.o_row_selected { background-color: var(--ht-blue-tint) !important; }
+        }
+
+        tfoot {
+            background-color: var(--ht-canvas-2);
+            color: var(--ht-ink);
+            font-weight: 700;
+            border-top: 1px solid var(--ht-line);
+        }
+
+        .o_list_record_selector input:checked { background-color: var(--ht-blue); border-color: var(--ht-blue); }
+    }
+
+    // ------------------------------------------------------------------
+    // Form view: the sheet becomes one of the cells
+    // ------------------------------------------------------------------
+    .o_form_view {
+        .o_form_sheet_bg { background-color: var(--ht-canvas); }
+
+        .o_form_sheet {
+            background-color: var(--ht-white);
+            border: 1px solid var(--ht-line);
+            border-radius: var(--ht-radius);
+            box-shadow: var(--ht-shadow);
+            transition: box-shadow .16s ease;
+
+            &:hover { box-shadow: var(--ht-shadow-md); }
+        }
+
+        .o_form_statusbar {
+            background-color: var(--ht-white);
+            border-bottom: 1px solid var(--ht-line);
+
+            .o_arrow_button.btn-secondary.disabled,
+            .o_arrow_button:disabled { color: var(--ht-ink-3); }
+
+            .o_arrow_button.o_arrow_button_current {
+                color: var(--ht-blue-dark) !important;
+                font-weight: 700;
+            }
+        }
+
+        .o_notebook .nav-link {
+            color: var(--ht-ink-2);
+            border: 0;
+            border-bottom: 2px solid transparent;
+
+            &:hover { color: var(--ht-blue); }
+            &.active {
+                color: var(--ht-blue-dark);
+                font-weight: 600;
+                border-bottom-color: var(--ht-blue);
+                background-color: transparent;
+            }
+        }
+
+        // Smart buttons become small raised cells.
+        // Odoo 17 names this container `.o-form-buttonbox` and puts it in the
+        // control panel; the old `.oe_button_box` is kept for safety.
+        .o-form-buttonbox .oe_stat_button,
+        .oe_button_box .oe_stat_button {
+            background-color: var(--ht-white);
+            border: 1px solid var(--ht-line);
+            border-radius: var(--ht-radius-sm);
+            box-shadow: var(--ht-shadow);
+            transition: box-shadow .16s ease, transform .16s ease, border-color .16s ease;
+
+            .o_button_icon, .o_stat_value { color: var(--ht-blue); }
+
+            &:hover {
+                box-shadow: var(--ht-shadow-lg);
+                border-color: var(--ht-line-2);
+                transform: translateY(-2px);
+            }
+        }
+
+        .o_field_widget input:focus,
+        .o_field_widget textarea:focus,
+        .o_field_widget select:focus { box-shadow: var(--ht-ring); border-color: var(--ht-blue); }
+
+        .o_horizontal_separator { color: var(--ht-ink-3); }
+    }
+
+    .o_chatter, .o-mail-Chatter {
+        background-color: var(--ht-white);
+        border-inline-start: 1px solid var(--ht-line);
+    }
+
+    // ------------------------------------------------------------------
+    // Kanban
+    // ------------------------------------------------------------------
+    .o_kanban_view {
+        background-color: var(--ht-canvas);
+
+        .o_kanban_record {
+            background-color: var(--ht-white);
+            border: 1px solid var(--ht-line);
+            border-radius: var(--ht-radius);
+            box-shadow: var(--ht-shadow);
+            transition: box-shadow .16s ease, transform .16s ease, border-color .16s ease;
+
+            &:hover {
+                box-shadow: var(--ht-shadow-lg);
+                border-color: var(--ht-line-2);
+                transform: translateY(-2px);
+            }
+        }
+
+        .o_kanban_header_title, .o_column_title { color: var(--ht-ink-2); font-weight: 600; }
+        .o_kanban_counter_progress .progress-bar { background-color: var(--ht-blue) !important; }
+    }
+
+    // ------------------------------------------------------------------
+    // Pivot, graph and calendar
+    // ------------------------------------------------------------------
+    .o_pivot_view, .o_graph_view, .o_calendar_view {
+        .o_pivot, .o_graph_renderer, .o_calendar_widget {
+            background-color: var(--ht-white);
+            border: 1px solid var(--ht-line);
+            border-radius: var(--ht-radius);
+            box-shadow: var(--ht-shadow);
+            margin: 1rem;
+            padding: .5rem;
+            overflow: auto;
+        }
+    }
+
+    .o_pivot_view {
+        thead th, .o_pivot_header_cell_closed, .o_pivot_header_cell_opened {
+            color: var(--ht-ink-2);
+            font-weight: 600;
+        }
+        .o_pivot_header_cell_opened, .o_pivot_header_cell_closed {
+            &:hover { background-color: var(--ht-blue-tint); color: var(--ht-blue-dark); }
+        }
+        .o_pivot_cell_value { color: var(--ht-ink); }
+        tbody tr:hover { background-color: var(--ht-blue-tint); }
+        .table > :not(caption) > * > * { border-color: var(--ht-line); }
+    }
+
+    .o_calendar_view {
+        .fc-event, .o_event { background-color: var(--ht-blue) !important; border-color: var(--ht-blue) !important; }
+        .fc-day-today { background-color: var(--ht-blue-tint) !important; }
+    }
+
+    // ------------------------------------------------------------------
+    // Three colours only, in Odoo's own widgets.
+    //
+    // Severity is carried by weight, matching the workspace: solid blue for
+    // attention, a blue tint for warning, grey for neutral.
+    // ------------------------------------------------------------------
+    .text-danger  { color: var(--ht-blue-dark) !important; font-weight: 600; }
+    .text-warning { color: var(--ht-blue) !important; font-weight: 600; }
+    .text-success { color: var(--ht-ink) !important; }
+    .text-info    { color: var(--ht-ink-2) !important; }
+    .text-muted   { color: var(--ht-ink-3) !important; }
+
+    .o_list_view tbody tr.text-danger > td  { color: var(--ht-blue-dark) !important; }
+    .o_list_view tbody tr.text-warning > td { color: var(--ht-blue) !important; }
+    .o_list_view tbody tr.text-success > td { color: var(--ht-ink) !important; }
+    .o_list_view tbody tr.text-muted > td   { color: var(--ht-ink-3) !important; }
+
+    .badge.text-bg-danger, .bg-danger    { background-color: var(--ht-blue) !important; color: #fff !important; }
+    .badge.text-bg-warning, .bg-warning  { background-color: var(--ht-blue-tint) !important; color: var(--ht-blue-dark) !important; }
+    .badge.text-bg-success, .bg-success  { background-color: var(--ht-blue-tint) !important; color: var(--ht-blue-dark) !important; }
+    .badge.text-bg-info, .bg-info        { background-color: var(--ht-canvas-2) !important; color: var(--ht-ink-2) !important; }
+    .badge.text-bg-secondary             { background-color: var(--ht-canvas-2) !important; color: var(--ht-ink-3) !important; }
+
+    // Odoo's primary is a purple/teal; every widget that leans on it has to be
+    // repainted or the three-colour rule breaks on the drill-down pages.
+    .bg-primary { background-color: var(--ht-blue) !important; }
+    .text-primary { color: var(--ht-blue) !important; }
+    .border-primary { border-color: var(--ht-blue) !important; }
+
+    .progress { background-color: var(--ht-canvas-2); }
+    .progress-bar,
+    .o_progressbar_complete,
+    .o_progressbar .o_progress > div { background-color: var(--ht-blue) !important; }
+    .o_progressbar_value { color: var(--ht-ink) !important; font-weight: 600; }
+    .o_progressbar .o_progress { background-color: var(--ht-canvas-2); border-color: var(--ht-line); }
+
+    // Record links: many2one, breadcrumb-ish anchors and internal references.
+    .o_field_widget a,
+    a.o_form_uri,
+    .o_form_view a:not(.btn),
+    .o_list_view a:not(.btn) { color: var(--ht-blue); }
+
+    // Checkboxes / radios / switches
+    .form-check-input:checked {
+        background-color: var(--ht-blue) !important;
+        border-color: var(--ht-blue) !important;
+    }
+    .form-check-input:focus { box-shadow: var(--ht-ring); border-color: var(--ht-blue); }
+    .o_field_boolean input:checked { background-color: var(--ht-blue) !important; }
+
+    // Status bar pills and selection widgets
+    .o_statusbar_status .btn.btn-primary,
+    .o_statusbar_status .o_arrow_button_current { background-color: transparent; }
+    .o_field_radio .form-check-input:checked { background-color: var(--ht-blue) !important; }
+
+    .o_priority .o_priority_star.fa-star { color: var(--ht-blue) !important; }
+    .o_field_many2many_tags .badge { background-color: var(--ht-blue-tint) !important; color: var(--ht-blue-dark) !important; border: 0; }
+    .o_activity_summary_cell, .o-mail-ActivityButton .fa { color: var(--ht-blue); }
+
+    // Empty state
+    .o_view_nocontent {
+        .o_nocontent_help { color: var(--ht-ink-3); }
+        .o_view_nocontent_smiling_face, .o_view_nocontent_empty_folder { color: var(--ht-ink-2); }
+    }
+
+    // ------------------------------------------------------------------
+    // Dark mode keeps the same accent
+    // ------------------------------------------------------------------
+    &.o_dark_mode, .o_web_client.o_dark_mode & {
+        --ht-white:      #1d2939;
+        --ht-canvas:     #101828;
+        --ht-canvas-2:   #344054;
+        --ht-ink:        #f9fafb;
+        --ht-ink-2:      #d0d5dd;
+        --ht-ink-3:      #98a2b3;
+        --ht-line:       #344054;
+        --ht-line-2:     #475467;
+        --ht-blue-tint:  #16365f;
+        --ht-blue-tint2: #1d4a80;
+        --ht-blue:       #4a94f8;
+        --ht-blue-dark:  #a8cbfb;
+    }
+}
+
+// ============================================================================
+// Embedded one2many / many2many lists inside forms.
+//
+// These sit in `.o_field_x2many`, not `.o_list_view`, so the list rules above
+// never reached them -- which is why the notebook tabs still looked like stock
+// Odoo. Same raised sheet, same header, same row hover.
+// ============================================================================
+body.o_hr_training_theme {
+    .o_field_x2many {
+        .o_list_renderer {
+            background-color: var(--ht-white);
+            border: 1px solid var(--ht-line);
+            border-radius: var(--ht-radius-sm);
+            overflow: hidden;
+        }
+
+        table.o_list_table { margin-bottom: 0; }
+
+        thead th {
+            background-color: var(--ht-canvas-2) !important;
+            border-bottom: 1px solid var(--ht-line) !important;
+            color: var(--ht-ink-3);
+            font-size: .6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        tbody tr.o_data_row {
+            transition: background-color .12s ease, box-shadow .12s ease;
+
+            > td { border-color: var(--ht-line); }
+
+            &:hover {
+                background-color: var(--ht-blue-tint) !important;
+                box-shadow: inset 3px 0 0 var(--ht-blue);
+            }
+
+            &.o_selected_row { background-color: var(--ht-blue-tint) !important; }
+        }
+
+        // Odoo pads the table out with blank filler rows; keep them from
+        // reading as empty records.
+        tbody tr:not(.o_data_row) > td { border-color: transparent !important; }
+
+        .o_field_x2many_list_row_add a {
+            color: var(--ht-blue);
+            font-weight: 600;
+
+            &:hover { color: var(--ht-blue-dark); }
+        }
+    }
+
+    // Notebook headings and separators inside the sheet
+    .o_horizontal_separator {
+        color: var(--ht-ink-3);
+        font-size: .6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .o_group .o_form_label { color: var(--ht-ink-2); }
+}
+
+// ============================================================================
+// Pivot and graph: readable, and obviously interactive.
+// ============================================================================
+body.o_hr_training_theme {
+    .o_pivot_view {
+        .o_pivot {
+            padding: 0;
+            overflow: auto;
+            max-height: calc(100vh - 220px);
+        }
+
+        table { margin: 0; }
+
+        // Header row and the leftmost column stay put while you scroll a wide
+        // pivot, which is most of what made it hard to read.
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: var(--ht-canvas-2) !important;
+            color: var(--ht-ink-2);
+            font-size: .6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            border-bottom: 1px solid var(--ht-line) !important;
+            white-space: nowrap;
+        }
+
+        tbody th {
+            position: sticky;
+            inset-inline-start: 0;
+            z-index: 1;
+            background-color: var(--ht-white);
+            border-inline-end: 1px solid var(--ht-line);
+            font-weight: 500;
+            color: var(--ht-ink);
+        }
+
+        tbody tr:nth-child(even) > td { background-color: rgba(16, 24, 40, .015); }
+
+        tbody tr:hover > td,
+        tbody tr:hover > th {
+            background-color: var(--ht-blue-tint) !important;
+        }
+
+        // Anything clickable in a pivot is a header cell; make that obvious.
+        .o_pivot_header_cell_closed,
+        .o_pivot_header_cell_opened {
+            cursor: pointer;
+            border-radius: var(--ht-radius-sm);
+            transition: background-color .12s ease, color .12s ease;
+
+            &:hover { background-color: var(--ht-blue-tint2) !important; color: var(--ht-blue-dark) !important; }
+        }
+        .o_pivot_header_cell_opened { color: var(--ht-blue-dark) !important; }
+
+        .o_pivot_cell_value {
+            text-align: end;
+            font-variant-numeric: tabular-nums;
+            color: var(--ht-ink);
+            transition: background-color .12s ease;
+
+            &:hover { background-color: var(--ht-blue-tint2) !important; cursor: pointer; }
+        }
+
+        // Totals carry weight so the eye lands on them first.
+        tbody tr:first-child > td,
+        tbody tr:first-child > th,
+        .o_pivot_cell_value.o_pivot_measure_row_sorted,
+        td.o_pivot_cell_value:last-child {
+            font-weight: 700;
+        }
+
+        .o_pivot_measure_row {
+            cursor: pointer;
+            &:hover { color: var(--ht-blue) !important; }
+        }
+        .o_pivot_sort_order_asc, .o_pivot_sort_order_desc { color: var(--ht-blue) !important; }
+
+        .o_pivot_origin_row, .o_pivot_header_cell_closed[data-order] { color: var(--ht-ink-2); }
+    }
+
+    .o_graph_view {
+        .o_graph_renderer { padding: 1rem; }
+        canvas { max-height: calc(100vh - 260px); }
+    }
+
+    // The view switcher and Measures button read as the primary controls here.
+    .o_pivot_view .btn-primary,
+    .o_graph_view .btn-primary { box-shadow: var(--ht-shadow); }
+}
+
+// ============================================================================
+// Last of Odoo's brand purple.
+//
+// Found by walking the DOM and collecting every element still computing to
+// #714b67 -- the smart-button icons and the status-bar arrows were the only
+// ones left inside the module, and Odoo sets them at a specificity that needs
+// answering directly.
+// ============================================================================
+body.o_hr_training_theme {
+    .o-form-buttonbox .oe_stat_button,
+    .o_form_view .oe_button_box .oe_stat_button {
+        .o_button_icon,
+        .o_stat_info .o_stat_value,
+        .o_stat_value,
+        .o_stat_text { color: var(--ht-blue) !important; }
+
+        &:hover .o_button_icon { color: var(--ht-blue-dark) !important; }
+    }
+
+    .o_form_statusbar .o_arrow_button,
+    .o_statusbar_status .btn.o_arrow_button {
+        border-color: var(--ht-line) !important;
+
+        &.o_arrow_button_current {
+            color: var(--ht-blue-dark) !important;
+            border-color: var(--ht-blue-tint2) !important;
+            background-color: var(--ht-blue-tint) !important;
+        }
+    }
+}
+
+// ============================================================================
+// Wizard dialogs.
+//
+// A target="new" action never fires ACTION_MANAGER:UPDATE, so the body class
+// the rest of this stylesheet keys off is not set while a dialog is open.
+// These rules hang off the form's own class instead, which every wizard in
+// this module carries.
+// ============================================================================
+.o_hr_training_view {
+    .btn-primary {
+        background-color: var(--ht-blue) !important;
+        border-color: var(--ht-blue) !important;
+        color: #fff !important;
+
+        &:hover, &:focus, &:active {
+            background-color: var(--ht-blue-dark) !important;
+            border-color: var(--ht-blue-dark) !important;
+        }
+    }
+
+    .btn-secondary {
+        background-color: var(--ht-white) !important;
+        border-color: var(--ht-line-2) !important;
+        color: var(--ht-ink-2) !important;
+
+        &:hover { border-color: var(--ht-blue) !important; color: var(--ht-blue) !important; }
+    }
+
+    .alert-info {
+        background-color: var(--ht-blue-tint);
+        border-color: var(--ht-blue-tint2);
+        color: var(--ht-blue-dark);
+    }
+
+    .alert-warning {
+        background-color: var(--ht-canvas-2);
+        border-color: var(--ht-line-2);
+        color: var(--ht-ink);
+    }
+
+    .o_field_many2many_tags .badge,
+    .o_field_many2many_tags .o_tag {
+        background-color: var(--ht-blue-tint) !important;
+        color: var(--ht-blue-dark) !important;
+        border: 0;
+    }
+
+    input:focus, textarea:focus, select:focus { box-shadow: var(--ht-ring); border-color: var(--ht-blue); }
+}
+
+// Odoo lifts a form's <footer> out of the form and into the modal footer, so
+// the rules above cannot reach the wizard buttons. Match on the dialog that
+// contains one of this module's forms instead.
+.modal:has(.o_hr_training_view) {
+    .modal-footer {
+        .btn-primary {
+            background-color: #1668dc !important;
+            border-color: #1668dc !important;
+            color: #fff !important;
+
+            &:hover, &:focus, &:active {
+                background-color: #0b4fae !important;
+                border-color: #0b4fae !important;
+            }
+        }
+
+        .btn-secondary {
+            background-color: #ffffff !important;
+            border-color: #d0d5dd !important;
+            color: #475467 !important;
+
+            &:hover { border-color: #1668dc !important; color: #1668dc !important; }
+        }
+    }
+
+    .modal-header { border-bottom-color: #e4e7ec; }
+}

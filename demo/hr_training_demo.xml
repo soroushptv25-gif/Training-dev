@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Sample data is generated in Python rather than declared here: records
+        are pushed through the real workflow (sessions closed, enrolments
+        graded) so certificates, compliance, skill gaps and the analysis view
+        are genuinely derived instead of hand-written.
+    -->
+    <function model="hr.training.demo" name="generate"/>
+</odoo>

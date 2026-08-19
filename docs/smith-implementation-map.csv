@@ -1,0 +1,109 @@
+﻿Row,Section,Requirement (Persian),Where in the module,Status
+2,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,"SECTION. Everything here is set up under Training → Configuration. The workspace's Configuration tab shows a Data readiness meter for these prerequisites, so you can see what is still missing.",Configuration
+3,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,تعریف شایستگی‌های شغلی در Skills Management,Training → Configuration → Skill Types and Levels. A 'Job Competency' type is created for you.,Configuration
+4,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,تعریف مهارت‌های موردنیاز هر سمت,"Training → Configuration → Job Skill Profiles. Also on any Position form, Training Profile tab → Required Skills.",Built
+5,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,تعریف سطوح مهارت,Training → Configuration → Skill Types and Levels → Levels. Seeded with Novice 20% / Basic 40% / Intermediate 60% / Advanced 80% / Expert 100%.,Built
+6,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,تکمیل اطلاعات پرسنلی در Employees,Standard Employees app. Completeness is measured on Workspace → Configuration → Data readiness ('Employees with a position').,Standard Odoo
+7,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,اتصال مدارک آموزشی به پروفایل کارکنان,Employee form → Resume tab. Training certificates are written there automatically the moment they are issued.,Standard Odoo
+8,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,تعریف مسیر توسعه شغلی,"Training → Configuration → Career Paths (from position, to position, the courses and skill levels the move needs).",Built
+9,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,تعریف ساختار واحد آموزش,Training → Configuration → Settings → Training Department.,Built
+10,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,تعریف ماتریس آموزش بر اساس سمت,"Training → Configuration → Training Matrix. One line per position and course, with a repeat interval. This is the engine behind compliance.",Built
+11,۱ پیش‌نیازهای استقرار Pre‑Implementation Requirements,تعیین دوره‌های الزامی هر شغل,Same Training Matrix line: tick Mandatory. Visible on the course form under the Required By tab.,Built
+12,بودجه آموزش,بودجه آموزش,SECTION. Workspace → Budget tab; the records live under Budget → Training Budgets.,Built
+13,بودجه آموزش,بودجه سالانه آموزش,"Workspace → Budget → Open in list → New. One budget per fiscal year, with lines per department, category and quarter.",Built
+14,بودجه آموزش,مقایسه بودجه و هزینه واقعی,Automatic. The budget form shows Planned / Committed / Actual together; Actual is the cost of completed enrolments falling inside the budget period.,Automatic
+15,بودجه آموزش,گزارش انحراف بودجه,"Budget form → Variance button, or Budget → Budget Variance for a pivot by department and quarter.",Built
+16,۲ تعریف دوره‌ها (Employees + Documents,۲ تعریف دوره‌ها (Employees + Documents,SECTION. Workspace → Courses tab; full catalogue under Courses → Open in list.,Built
+17,۲ تعریف دوره‌ها (Employees + Documents,تعریف دوره‌های آموزشی داخلی,Courses → New → Delivery = Internal.,Built
+18,۲ تعریف دوره‌ها (Employees + Documents,تعریف دوره‌های آموزشی خارجی,"Courses → New → Delivery = External, then set the Training Institute.",Built
+19,۲ تعریف دوره‌ها (Employees + Documents,تعریف دوره‌های الزامی برای هر سمت,"Configuration → Training Matrix, or the Required By tab on the course.",Built
+20,۲ تعریف دوره‌ها (Employees + Documents,تعریف دوره‌های بازآموزی,Courses → New → Category = Refresher. What makes it recur is the Repeat Every (months) value on the Training Matrix line.,Built
+21,۲ تعریف دوره‌ها (Employees + Documents,تعریف دوره‌های توسعه فردی,Courses → New → Category = Individual Development.,Built
+22,۲ تعریف دوره‌ها (Employees + Documents,تعریف دوره‌های مدیریتی,Courses → New → Category = Managerial.,Built
+23,۲ تعریف دوره‌ها (Employees + Documents,تعریف دوره‌های مهارتی,Courses → New → Category = Skill.,Built
+24,۲ تعریف دوره‌ها (Employees + Documents,تعریف مدت زمان دوره,Course form → Delivery → Duration (hours). Duration in days is derived from the hours-per-day setting.,Built
+25,۲ تعریف دوره‌ها (Employees + Documents,تعریف هزینه دوره,"Course form → Cost → Standard Cost, plus Cost Basis (per participant or per session).",Built
+26,۲ تعریف دوره‌ها (Employees + Documents,تعریف مدرس یا مؤسسه آموزشی,Course form → Delivery → Instructors and Training Institute.,Built
+27,۲ تعریف دوره‌ها (Employees + Documents,بارگذاری فایل دوره,"Course form → Material tab. Attach slides, handbooks, anything.",Built
+28,۳ مدیریت نیازسنجی آموزشی (Skills Management,۳ مدیریت نیازسنجی آموزشی (Skills Management,SECTION. Workspace → Needs tab; records under Needs → Training Needs.,Built
+29,۳ مدیریت نیازسنجی آموزشی (Skills Management,تعریف نیازسنجی سالانه,"Needs → Assessment Campaigns → New, Basis = Annual.",Built
+30,۳ مدیریت نیازسنجی آموزشی (Skills Management,تعریف نیازسنجی بر اساس شایستگی,Campaign Basis = Competency-based. A need can also be raised straight from Skills → Skill Gaps → Raise Need.,Built
+31,۳ مدیریت نیازسنجی آموزشی (Skills Management,تعریف نیازسنجی بر اساس عملکرد,Campaign Basis = Performance-based.,Built
+32,۳ مدیریت نیازسنجی آموزشی (Skills Management,تعریف نیازسنجی بر اساس سمت,Campaign Basis = Position-based.,Built
+33,۳ مدیریت نیازسنجی آموزشی (Skills Management,ثبت نیازهای آموزشی کارکنان,Needs → New. Employees can file their own from their Dashboard.,Built
+34,۳ مدیریت نیازسنجی آموزشی (Skills Management,تأیید نیازهای آموزشی توسط مدیران,"Needs → To Approve, or the 'Waiting for my approval' panel on a manager's Dashboard. Chain: Submit → Manager → Training Officer → Planned.",Built
+35,۳ مدیریت نیازسنجی آموزشی (Skills Management,تعریف نیازهای آموزش موردی,Needs → New with Source = Ad-hoc.,Built
+36,۳ مدیریت نیازسنجی آموزشی (Skills Management,کنترل خودکار عدم انطباق آموزشی,Automatic. Workspace → Needs → Compliance. A nightly job crosses the Training Matrix with completion history and raises a need for anything overdue or never taken.,Automatic
+37,۴ مدیریت برنامه آموزشی (Employees,۴ مدیریت برنامه آموزشی (Employees,SECTION. Workspace → Plans and Sessions tabs.,Built
+38,۴ مدیریت برنامه آموزشی (Employees,ایجاد برنامه آموزشی سالانه,"Plans → Open in list → New, Type = Annual.",Built
+39,۴ مدیریت برنامه آموزشی (Employees,ایجاد برنامه آموزشی ماهانه,"Plans → New, Type = Monthly, then pick the month.",Built
+40,۴ مدیریت برنامه آموزشی (Employees,تخصیص کارکنان به دوره‌ها,"Three ways: (1) Session form → Enrol Participants, picking employees or a whole department; (2) Needs → select approved needs → Plan Training; (3) tick 'Create a New Session' in that wizard to schedule and enrol at once.",Built
+41,۴ مدیریت برنامه آموزشی (Employees,ثبت ظرفیت دوره,Session form → Capacity. Enrolling past it is blocked.,Built
+42,۴ مدیریت برنامه آموزشی (Employees,ثبت زمان و مکان دوره,"Session form → Schedule (Start, End, Location, Venue).",Built
+43,۴ مدیریت برنامه آموزشی (Employees,ثبت مدرس دوره,Session form → Delivery → Instructor.,Built
+44,۴ مدیریت برنامه آموزشی (Employees,ثبت هزینه دوره,Session form → Cost → Unit Cost and Cost Basis; the total follows the number of participants.,Built
+45,۴ مدیریت برنامه آموزشی (Employees,ارسال اطلاع‌رسانی به کارکنان,"Session form → Confirm and Notify, or Re-send Invitations. Uses the 'Training: Session Invitation' e-mail template.",Built
+46,۵ مدیریت حضور در دوره‌ها (Employees,۵ مدیریت حضور در دوره‌ها (Employees,SECTION. Workspace → Attendance tab. The editable sheet is the session's Participants tab — mark the whole cohort inline.,Built
+47,۵ مدیریت حضور در دوره‌ها (Employees,ثبت حضور کارکنان در دوره,Session → Participants → Attendance = Present. Multi-day courses have a Daily Attendance tab on the enrolment.,Built
+48,۵ مدیریت حضور در دوره‌ها (Employees,ثبت غیبت کارکنان,"Attendance = Absent, plus Absence Reason.",Built
+49,۵ مدیریت حضور در دوره‌ها (Employees,ثبت تأیید حضور توسط مدرس,Session header → Confirm Attendance. A to-do is raised for the instructor when the session closes.,Built
+50,۵ مدیریت حضور در دوره‌ها (Employees,ثبت نمره یا ارزیابی پایانی,"Participants → Score, out of the course's Maximum Score.",Built
+51,۵ مدیریت حضور در دوره‌ها (Employees,ثبت وضعیت قبولی یا مردودی,"Participants → Result. Derived from the course pass mark, and overridable by the training officer.",Built
+52,۵ مدیریت حضور در دوره‌ها (Employees,بارگذاری گواهی پایان دوره,"Enrolment form → Certificate File, or let Close Session issue it.",Built
+53,۶ مدیریت گواهی‌نامه‌ها (Employees,۶ مدیریت گواهی‌نامه‌ها (Employees,SECTION. Workspace → Certificates tab.,Built
+54,۶ مدیریت گواهی‌نامه‌ها (Employees,ثبت گواهی پایان دوره,Automatic on pass (switch off under Settings → Issue Certificates Automatically to do it by hand).,Automatic
+55,۶ مدیریت گواهی‌نامه‌ها (Employees,ثبت تاریخ صدور,Certificate form → Issued On.,Built
+56,۶ مدیریت گواهی‌نامه‌ها (Employees,ثبت تاریخ انقضا,"Certificate form → Expires On, derived from the course's Certificate Validity (months). 0 means it never expires.",Built
+57,۶ مدیریت گواهی‌نامه‌ها (Employees,هشدار انقضای گواهی,"Automatic. A nightly job raises an activity and sends an e-mail the number of days ahead set in Settings (default 60), to the recipients set there.",Automatic
+58,۶ مدیریت گواهی‌نامه‌ها (Employees,بارگذاری فایل گواهی,Certificate form → File tab. Print a PDF from the header too.,Built
+59,۶ مدیریت گواهی‌نامه‌ها (Employees,اتصال گواهی به پروفایل کارکنان,Automatic. A line is written to the employee's Resume tab.,Automatic
+60,۷ مدیریت مهارت‌ها و شایستگی‌ها (Skills Management,۷ مدیریت مهارت‌ها و شایستگی‌ها (Skills Management,SECTION. Workspace → Skills tab.,Built
+61,۷ مدیریت مهارت‌ها و شایستگی‌ها (Skills Management,ثبت مهارت‌های فردی,"Employee form → Skills tab, or Skills → Employee Skills.",Standard Odoo
+62,۷ مدیریت مهارت‌ها و شایستگی‌ها (Skills Management,ثبت سطح مهارت,Same place — every skill carries a level. Passing a course raises the level automatically when the course names a target level.,Built
+63,۷ مدیریت مهارت‌ها و شایستگی‌ها (Skills Management,ثبت شکاف مهارتی,Skills → Skill Gaps. Required level for the position minus the employee's current level. Needs Job Skill Profiles to exist first.,Built
+64,۷ مدیریت مهارت‌ها و شایستگی‌ها (Skills Management,تعریف برنامه توسعه فردی (IDP,Skills → Development Plans → New. 'Fill from Skill Gaps' seeds the actions from the open gaps.,Built
+65,۷ مدیریت مهارت‌ها و شایستگی‌ها (Skills Management,پایش پیشرفت مهارتی کارکنان,"The IDP progress bar, plus the skill history Odoo keeps per employee.",Built
+66,۸ ارزیابی دوره‌ها (Surveys,۸ ارزیابی دوره‌ها (Surveys,SECTION. Workspace → Evaluations tab. The questionnaires themselves are Surveys — build them under Evaluations → Surveys first.,Built
+67,۸ ارزیابی دوره‌ها (Surveys,تعریف آزمون پایان دوره,"Course form → Evaluation tab → End-of-Course Exam (a survey). Without a survey, the officer just enters the score on the attendance sheet.",Built
+68,۸ ارزیابی دوره‌ها (Surveys,تعریف ارزیابی اثربخشی دوره,Course form → Evaluation tab → Effectiveness Evaluation. Sent to the line manager after the delay in Settings (default 60 days).,Built
+69,۸ ارزیابی دوره‌ها (Surveys,تعریف ارزیابی مدرس,Course form → Evaluation tab → Instructor Evaluation.,Built
+70,۸ ارزیابی دوره‌ها (Surveys,تعریف نظرسنجی رضایت از دوره,Course form → Evaluation tab → Satisfaction Survey.,Built
+71,۸ ارزیابی دوره‌ها (Surveys,تحلیل نتایج نظرسنجی,"Workspace → Evaluations shows the average score by type; Open in list gives a pivot by course, session and instructor.",Built
+72,مدیریت مدرسین,مدیریت مدرسین,SECTION. Workspace → Instructors tab.,Built
+73,مدیریت مدرسین,ایجاد بانک مدرسین  داخلی,"Instructors → New → Type = Internal, linked to an employee.",Built
+74,مدیریت مدرسین,ایجاد بانک مدرسین  خارجی,"Instructors → New → Type = External, linked to a contact and an institute.",Built
+75,مدیریت مدرسین,رتبه بندی مدرس,"Automatic: the average of participant evaluations, shown out of 5. Manual override on the instructor's Rating tab.",Automatic
+76,آموزش‌های آنلاین (LMS),آموزش‌های آنلاین (LMS),"SECTION. EXCLUDED — no LMS features were built, as instructed.",Out of scope
+77,آموزش‌های آنلاین (LMS),دوره‌های آنلاین,Not built.,Out of scope
+78,آموزش‌های آنلاین (LMS),آزمون آنلاین,"Not built. End-of-course exams are handled as a Survey or a score entered by the officer (row 67), which needs no LMS.",Out of scope
+79,آموزش‌های آنلاین (LMS),صدور خودکار گواهی,BUILT ANYWAY — this one needs no LMS. Passing a course issues the certificate automatically; see Settings → Issue Certificates Automatically.,Automatic
+80,آموزش‌های آنلاین (LMS),ایجاد مسیر یادگیری (Learning Path),Not built. The nearest equivalent is a Career Path (row 8) plus an Individual Development Plan (row 64).,Out of scope
+81,۹ گزارش‌های HR,۹ گزارش‌های HR,SECTION. Workspace → Reports tab. Each tile opens a saved chart/pivot; regroup freely and export to XLSX with the download button.,Built
+82,۹ گزارش‌های HR,گزارش دوره‌های گذرانده‌شده,Reports → Completed Courses.,Built
+83,۹ گزارش‌های HR,گزارش دوره‌های الزامی,Reports → Mandatory Courses (coverage of the Training Matrix).,Built
+84,۹ گزارش‌های HR,گزارش شکاف مهارتی,Reports → Skill Gaps.,Built
+85,۹ گزارش‌های HR,گزارش وضعیت گواهی‌نامه‌ها,Reports → Certificate Status.,Built
+86,۹ گزارش‌های HR,گزارش آموزش بر اساس سمت,Reports → Training by Position.,Built
+87,۹ گزارش‌های HR,گزارش آموزش بر اساس فرد,Reports → Training by Employee.,Built
+88,۹ گزارش‌های HR,گزارش هزینه‌های آموزشی,"Reports → Training Costs (opens measuring money, by department and month).",Built
+89,داشبورد آموزشی,داشبورد آموزشی,"SECTION. Workspace → Dashboard tab. The six KPIs sit on top; the panels underneath change with your role (employee, manager, officer, admin).",Built
+90,داشبورد آموزشی,سرانه ساعات آموزش,"Dashboard KPI 'Hours / Capita', with a 12-month sparkline. Click it for the underlying analysis.",Built
+91,داشبورد آموزشی,درصد تحقق برنامه آموزشی,Dashboard KPI 'Plan Achievement' — delivered sessions over planned sessions.,Built
+92,داشبورد آموزشی,درصد پوشش دوره‌های اجباری,Dashboard KPI 'Mandatory Coverage' — compliant requirements over total requirements.,Built
+93,داشبورد آموزشی,درصد انقضای گواهینامه‌ها,"Dashboard KPI 'Certificate Expiry' — expired plus expiring over total, with a count of the ones needing attention.",Built
+94,داشبورد آموزشی,هزینه آموزش به ازای هر نفر,Dashboard KPI 'Cost / Person'.,Built
+95,داشبورد آموزشی,نرخ اثربخشی آموزش,Dashboard KPI 'Effectiveness Rate' — the average effectiveness evaluation score.,Built
+96,۱۰ تست نهایی (UAT,۱۰ تست نهایی (UAT,"SECTION. Workspace → Implementation tab, phase 'Final Testing (UAT)'. Every item below is pre-loaded with its source row reference. There is also an automated test suite covering the same ground.",Built
+97,۱۰ تست نهایی (UAT,تست تعریف دوره,Implementation → UAT → 'Test course definition'. Automated equivalent: test_course_definition.,Built
+98,۱۰ تست نهایی (UAT,تست تخصیص کارکنان,"Implementation → UAT → 'Test employee assignment'. Automated: test_employee_assignment, test_capacity_is_enforced.",Built
+99,۱۰ تست نهایی (UAT,تست ثبت حضور,"Implementation → UAT → 'Test attendance recording'. Automated: test_attendance_and_certificate, test_absence_fails_the_participant.",Built
+100,۱۰ تست نهایی (UAT,تست ثبت گواهی,Implementation → UAT → 'Test certificate recording'. Automated: test_attendance_and_certificate.,Built
+101,۱۰ تست نهایی (UAT,تست هشدار انقضای گواهی,Implementation → UAT → 'Test the certificate expiry alert'. Automated: test_certificate_expiry_alert.,Built
+102,۱۰ تست نهایی (UAT,تست گزارش‌های آموزشی,"Implementation → UAT → 'Test the training reports'. Automated: test_analysis_view_reads, test_workspace_every_tab_loads.",Built
+103,۱۰ تست نهایی (UAT,تأیید واحد آموزش,"Implementation → Sign-off → 'Sign-off by the Training unit'. Set an owner, then Pass with the evidence noted.",Built
+104,۱۰ تست نهایی (UAT,تأیید واحد HR,Implementation → Sign-off → 'Sign-off by the HR unit'.,Built
+105,۱۱ استقرار نهایی,۱۱ استقرار نهایی,"SECTION. Workspace → Implementation tab, phase 'Go-Live'.",Built
+106,۱۱ استقرار نهایی,قفل‌کردن داده‌های تست,"Implementation → Go-Live → 'Lock the test data'. In practice: install into a clean database, or archive the demo records.",Built
+107,۱۱ استقرار نهایی,شروع ثبت واقعی دوره‌ها,Implementation → Go-Live → 'Start real course registration'.,Built
+108,۱۱ استقرار نهایی,پایش ماه اول,Implementation → Go-Live → 'First-month monitoring'. Use the Dashboard and the Reports tab.,Built
+109,۱۱ استقرار نهایی,تحویل مستندات استقرار,Implementation → Go-Live → 'Hand over the deployment documentation'. The docs/ folder of the module is that handover.,Built

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_compliance_tree" model="ir.ui.view">
+        <field name="name">hr.training.compliance.tree</field>
+        <field name="model">hr.training.compliance</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Training Compliance" create="false" delete="false"
+                  decoration-danger="status == 'overdue'"
+                  decoration-warning="status == 'due_soon'"
+                  decoration-muted="status == 'never_taken'">
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="job_id" optional="show"/>
+                <field name="course_id"/>
+                <field name="is_mandatory"/>
+                <field name="periodicity_months" optional="hide"/>
+                <field name="last_completion_date"/>
+                <field name="due_date"/>
+                <field name="days_overdue" sum="Days overdue"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'compliant'"
+                       decoration-warning="status == 'due_soon'"
+                       decoration-danger="status in ('overdue', 'never_taken')"/>
+                <button name="action_create_need" type="object" string="Raise Need"
+                        icon="fa-plus-circle" title="Create a training need"
+                        invisible="status == 'compliant'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_compliance_pivot" model="ir.ui.view">
+        <field name="name">hr.training.compliance.pivot</field>
+        <field name="model">hr.training.compliance</field>
+        <field name="arch" type="xml">
+            <pivot string="Mandatory Course Coverage" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="status" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_hr_training_compliance_graph" model="ir.ui.view">
+        <field name="name">hr.training.compliance.graph</field>
+        <field name="model">hr.training.compliance</field>
+        <field name="arch" type="xml">
+            <graph string="Training Compliance" type="bar" stacked="1" sample="1">
+                <field name="department_id"/>
+                <field name="status"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_hr_training_compliance_search" model="ir.ui.view">
+        <field name="name">hr.training.compliance.search</field>
+        <field name="model">hr.training.compliance</field>
+        <field name="arch" type="xml">
+            <search string="Training Compliance">
+                <field name="employee_id"/>
+                <field name="course_id"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <filter name="filter_mine" string="Mine"
+                        domain="[('employee_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_overdue" string="Overdue" domain="[('status', '=', 'overdue')]"/>
+                <filter name="filter_due_soon" string="Due Soon" domain="[('status', '=', 'due_soon')]"/>
+                <filter name="filter_never" string="Never Taken" domain="[('status', '=', 'never_taken')]"/>
+                <filter name="filter_compliant" string="Compliant" domain="[('status', '=', 'compliant')]"/>
+                <separator/>
+                <filter name="filter_mandatory" string="Mandatory Only"
+                        domain="[('is_mandatory', '=', True)]"/>
+                <group expand="1" string="Group By">
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_job" string="Position" context="{'group_by': 'job_id'}"/>
+                    <filter name="group_course" string="Course" context="{'group_by': 'course_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_compliance" model="ir.actions.act_window">
+        <field name="name">Compliance</field>
+        <field name="res_model">hr.training.compliance</field>
+        <field name="view_mode">tree,pivot,graph</field>
+        <field name="search_view_id" ref="view_hr_training_compliance_search"/>
+        <field name="context">{'search_default_filter_mandatory': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to report</p>
+            <p>This list is built from the training matrix crossed with completion
+               history. It refreshes nightly, and whenever an employee finishes a
+               course or changes position.</p>
+        </field>
+    </record>
+
+    <record id="action_hr_training_compliance_gaps" model="ir.actions.act_window">
+        <field name="name">Mandatory Courses Report</field>
+        <field name="res_model">hr.training.compliance</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="search_view_id" ref="view_hr_training_compliance_search"/>
+        <field name="context">{'search_default_filter_mandatory': 1, 'search_default_group_department': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No mandatory training to report</p>
+            <p>This report crosses the training matrix with completion history. Define requirements under Configuration to populate it.</p>
+        </field>
+    </record>
+
+</odoo>

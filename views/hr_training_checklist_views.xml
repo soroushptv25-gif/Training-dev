@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_checklist_tree" model="ir.ui.view">
+        <field name="name">hr.training.checklist.tree</field>
+        <field name="model">hr.training.checklist</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Implementation Checklist" editable="bottom"
+                  decoration-success="status == 'passed'"
+                  decoration-danger="status == 'failed'"
+                  decoration-warning="status == 'blocked'"
+                  decoration-muted="status == 'na'">
+                <field name="sequence" widget="handle"/>
+                <field name="phase"/>
+                <field name="name"/>
+                <field name="reference" optional="show"/>
+                <field name="owner_id"/>
+                <field name="due_date"/>
+                <field name="done_date" readonly="1" optional="show"/>
+                <field name="result_note" optional="hide"/>
+                <field name="status" widget="badge"
+                       decoration-info="status == 'todo'"
+                       decoration-warning="status in ('in_progress', 'blocked')"
+                       decoration-success="status == 'passed'"
+                       decoration-danger="status == 'failed'"/>
+                <button name="action_pass" type="object" string="Pass"
+                        icon="fa-check" title="Mark as passed" invisible="status == 'passed'"/>
+                <button name="action_fail" type="object" string="Fail"
+                        icon="fa-times" title="Mark as failed" invisible="status == 'failed'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_checklist_form" model="ir.ui.view">
+        <field name="name">hr.training.checklist.form</field>
+        <field name="model">hr.training.checklist</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Checklist Item">
+                <header>
+                    <button name="action_start" type="object" string="Start"
+                            class="btn-primary" invisible="status != 'todo'"/>
+                    <button name="action_pass" type="object" string="Pass"
+                            class="btn-primary" invisible="status == 'passed'"/>
+                    <button name="action_fail" type="object" string="Fail"
+                            invisible="status == 'failed'"/>
+                    <button name="action_block" type="object" string="Block"
+                            invisible="status == 'blocked'"/>
+                    <button name="action_reset" type="object" string="Reset"
+                            invisible="status == 'todo'"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="todo,in_progress,passed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="phase"/>
+                            <field name="reference"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="owner_id"/>
+                            <field name="due_date"/>
+                            <field name="done_date" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1"/>
+                    </group>
+                    <group string="Result / Evidence">
+                        <field name="result_note" nolabel="1"
+                               placeholder="What was tested, what was observed, who signed off"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_checklist_search" model="ir.ui.view">
+        <field name="name">hr.training.checklist.search</field>
+        <field name="model">hr.training.checklist</field>
+        <field name="arch" type="xml">
+            <search string="Implementation Checklist">
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="reference"/>
+                <filter name="filter_prerequisite" string="Pre-Implementation"
+                        domain="[('phase', '=', 'prerequisite')]"/>
+                <filter name="filter_uat" string="UAT" domain="[('phase', '=', 'uat')]"/>
+                <filter name="filter_signoff" string="Sign-off" domain="[('phase', '=', 'signoff')]"/>
+                <filter name="filter_golive" string="Go-Live" domain="[('phase', '=', 'golive')]"/>
+                <separator/>
+                <filter name="filter_open" string="Open"
+                        domain="[('status', 'in', ('todo', 'in_progress', 'blocked'))]"/>
+                <filter name="filter_mine" string="Mine" domain="[('owner_id', '=', uid)]"/>
+                <group expand="1" string="Group By">
+                    <filter name="group_phase" string="Phase" context="{'group_by': 'phase'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_checklist" model="ir.actions.act_window">
+        <field name="name">Implementation Checklist</field>
+        <field name="res_model">hr.training.checklist</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_hr_training_checklist_search"/>
+        <field name="context">{'search_default_group_phase': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Track the rollout</p>
+            <p>Pre-implementation prerequisites, UAT test items, departmental sign-off
+               and go-live steps, each with an owner and evidence.</p>
+        </field>
+    </record>
+
+</odoo>

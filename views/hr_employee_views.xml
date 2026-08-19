@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Smart buttons and a Training tab on the employee form -->
+    <record id="view_employee_form_inherit_training" model="ir.ui.view">
+        <field name="name">hr.employee.form.training</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_training" type="object" class="oe_stat_button"
+                        icon="fa-graduation-cap" groups="hr_training.group_training_employee">
+                    <field name="training_course_count" widget="statinfo" string="Courses"/>
+                </button>
+                <button name="action_view_training_certificates" type="object" class="oe_stat_button"
+                        icon="fa-certificate" groups="hr_training.group_training_employee">
+                    <field name="certificate_count" widget="statinfo" string="Certificates"/>
+                </button>
+                <button name="action_view_skill_gaps" type="object" class="oe_stat_button"
+                        icon="fa-bullseye" groups="hr_training.group_training_manager">
+                    <field name="skill_gap_count" widget="statinfo" string="Skill Gaps"/>
+                </button>
+            </div>
+            <xpath expr="//notebook" position="inside">
+                <page string="Training" name="training" groups="hr_training.group_training_employee">
+                    <group>
+                        <group string="This Year">
+                            <field name="training_hours_ytd" widget="float_time"/>
+                            <field name="training_course_count"/>
+                            <field name="training_compliance_pct" widget="progressbar"/>
+                        </group>
+                        <group string="Certificates">
+                            <field name="certificate_count"/>
+                            <field name="expiring_certificate_count"/>
+                            <field name="skill_gap_count"/>
+                        </group>
+                    </group>
+                    <separator string="Courses"/>
+                    <field name="training_enrollment_ids" readonly="1">
+                        <tree class="o_hr_training_view">
+                            <field name="course_id"/>
+                            <field name="session_date_start"/>
+                            <field name="attended_hours" sum="Hours"/>
+                            <field name="score"/>
+                            <field name="result"/>
+                            <field name="state"/>
+                        </tree>
+                    </field>
+                    <separator string="Certificates"/>
+                    <field name="training_certificate_ids" readonly="1">
+                        <tree class="o_hr_training_view" decoration-danger="status == 'expired'"
+                              decoration-warning="status == 'expiring_soon'">
+                            <field name="name"/>
+                            <field name="course_id"/>
+                            <field name="issue_date"/>
+                            <field name="expiry_date"/>
+                            <field name="days_to_expiry"/>
+                            <field name="status" widget="badge"/>
+                        </tree>
+                    </field>
+                    <separator string="Skill Gaps"/>
+                    <field name="training_gap_ids" readonly="1">
+                        <tree class="o_hr_training_view" decoration-danger="gap_status == 'missing'">
+                            <field name="skill_id"/>
+                            <field name="required_level_id"/>
+                            <field name="current_level_id"/>
+                            <field name="gap_progress"/>
+                            <field name="gap_status" widget="badge"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Required skills and required training on the position form -->
+    <record id="view_hr_job_form_inherit_training" model="ir.ui.view">
+        <field name="name">hr.job.form.training</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Training Profile" name="training_profile"
+                      groups="hr_training.group_training_officer">
+                    <separator string="Required Skills"/>
+                    <field name="job_skill_ids" context="{'default_job_id': id}">
+                        <tree class="o_hr_training_view" editable="bottom">
+                            <field name="skill_type_id"/>
+                            <field name="skill_id"/>
+                            <field name="required_level_id"/>
+                            <field name="is_critical"/>
+                        </tree>
+                    </field>
+                    <separator string="Required Training"/>
+                    <field name="training_requirement_ids" context="{'default_job_id': id}">
+                        <tree class="o_hr_training_view" editable="bottom">
+                            <field name="course_id"/>
+                            <field name="department_id"/>
+                            <field name="is_mandatory"/>
+                            <field name="periodicity_months"/>
+                            <field name="grace_days"/>
+                            <field name="due_within_days_of_hire"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Settings -->
+    <record id="res_config_settings_view_form_training" model="ir.ui.view">
+        <field name="name">res.config.settings.form.training</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Training" string="Training" name="hr_training"
+                     groups="hr_training.group_training_admin">
+                    <block title="Organisation" name="training_org">
+                        <setting id="training_department" string="Training Department"
+                                 help="The unit that owns the training process.">
+                            <field name="training_department_id"/>
+                        </setting>
+                        <setting id="training_day" string="Hours per Training Day"
+                                 help="Used to express course duration in days.">
+                            <field name="hours_per_training_day"/>
+                        </setting>
+                    </block>
+                    <block title="Certificates" name="training_certificates">
+                        <setting id="cert_auto" string="Issue Certificates Automatically"
+                                 help="Create the certificate as soon as a participant passes.">
+                            <field name="auto_issue_certificate"/>
+                        </setting>
+                        <setting id="cert_lead" string="Expiry Alert Lead Time"
+                                 help="Days before expiry that the alert is raised.">
+                            <field name="certificate_alert_lead_days"/>
+                        </setting>
+                        <setting id="cert_recipients" string="Alert Recipients"
+                                 help="Comma-separated: employee, manager, officer.">
+                            <field name="certificate_alert_recipients"/>
+                        </setting>
+                    </block>
+                    <block title="Compliance and Evaluation" name="training_compliance">
+                        <setting id="compliance_lead" string="Compliance Warning Lead Time"
+                                 help="Days before a requirement falls due that it is flagged.">
+                            <field name="compliance_due_soon_days"/>
+                        </setting>
+                        <setting id="effectiveness_delay" string="Effectiveness Evaluation Delay"
+                                 help="Days after a course before the manager judges its effect.">
+                            <field name="effectiveness_delay_days"/>
+                        </setting>
+                        <setting id="mandatory_focus" string="Focus on Mandatory Training"
+                                 help="While an employee owes mandatory training, hide the rest of the catalogue from them.">
+                            <field name="mandatory_focus"/>
+                        </setting>
+                        <setting id="officer_approval" string="Training Officer Approval"
+                                 help="Require an officer approval after the manager's.">
+                            <field name="need_requires_officer_approval"/>
+                        </setting>
+                        <setting id="refresh_analytics" string="Rebuild Analytics"
+                                 help="Recompute compliance and skill gaps now.">
+                            <button name="action_refresh_training_analytics" type="object"
+                                    string="Rebuild Now" class="btn-secondary"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

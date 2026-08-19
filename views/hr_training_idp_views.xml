@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hr_training_idp_kanban" model="ir.ui.view">
+        <field name="name">hr.training.idp.kanban</field>
+        <field name="model">hr.training.idp</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_hr_training_kanban" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="year"/>
+                <field name="target_job_id"/>
+                <field name="progress"/>
+                <field name="line_count"/>
+                <field name="achieved_count"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_ht_card">
+                            <div class="o_ht_card__head">
+                                <div class="o_ht_card__title"><field name="employee_id"/></div>
+                                <span class="o_ht_ref"><field name="name"/></span>
+                            </div>
+                            <div class="o_ht_muted">
+                                <field name="year"/>
+                                <span t-if="record.target_job_id.raw_value">
+                                    &#8594; <field name="target_job_id"/>
+                                </span>
+                            </div>
+                            <div class="o_ht_progress">
+                                <div class="o_ht_progress__label">
+                                    <span>Progress</span>
+                                    <span><field name="progress"/>%</span>
+                                </div>
+                                <div class="o_ht_progress__track">
+                                    <div class="o_ht_progress__fill"
+                                         t-attf-style="width: #{Math.min(record.progress.raw_value, 100)}%"/>
+                                </div>
+                            </div>
+                            <div class="o_ht_card__foot">
+                                <span class="o_ht_metric">
+                                    <span class="o_ht_metric__value">
+                                        <field name="achieved_count"/>/<field name="line_count"/>
+                                    </span>
+                                    <span class="o_ht_metric__label">actions</span>
+                                </span>
+                                <field name="activity_ids" widget="kanban_activity"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hr_training_idp_tree" model="ir.ui.view">
+        <field name="name">hr.training.idp.tree</field>
+        <field name="model">hr.training.idp</field>
+        <field name="arch" type="xml">
+            <tree class="o_hr_training_view" string="Development Plans">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="manager_id" optional="hide"/>
+                <field name="year"/>
+                <field name="target_job_id" optional="show"/>
+                <field name="line_count"/>
+                <field name="achieved_count"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_training_idp_form" model="ir.ui.view">
+        <field name="name">hr.training.idp.form</field>
+        <field name="model">hr.training.idp</field>
+        <field name="arch" type="xml">
+            <form class="o_hr_training_view" string="Individual Development Plan">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_start" type="object" string="Start"
+                            class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_done" type="object" string="Close"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_fill_from_gaps" type="object" string="Fill from Skill Gaps"
+                            invisible="state not in ('draft', 'confirmed')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Employee">
+                            <field name="employee_id"/>
+                            <field name="manager_id"/>
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                        </group>
+                        <group string="Plan">
+                            <field name="year"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="target_job_id"/>
+                            <field name="career_path_id"/>
+                            <field name="progress" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Development Actions" name="actions">
+                            <field name="line_ids">
+                                <tree class="o_hr_training_view" editable="bottom" decoration-success="status == 'achieved'"
+                                      decoration-muted="status == 'dropped'">
+                                    <field name="skill_type_id"/>
+                                    <field name="skill_id"/>
+                                    <field name="current_level_id"/>
+                                    <field name="target_level_id"/>
+                                    <field name="course_id"/>
+                                    <field name="action_description"/>
+                                    <field name="target_date"/>
+                                    <field name="progress" widget="progressbar"/>
+                                    <field name="status"/>
+                                    <field name="note" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Objective" name="objective">
+                            <field name="objective"
+                                   placeholder="What should this employee be able to do by the end of the plan?"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hr_training_idp_search" model="ir.ui.view">
+        <field name="name">hr.training.idp.search</field>
+        <field name="model">hr.training.idp</field>
+        <field name="arch" type="xml">
+            <search string="Development Plans">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <filter name="filter_mine" string="Mine" domain="[('employee_id.user_id', '=', uid)]"/>
+                <filter name="filter_my_team" string="My Team"
+                        domain="[('manager_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="filter_running" string="Running"
+                        domain="[('state', 'in', ('confirmed', 'in_progress'))]"/>
+                <filter name="filter_this_year" string="This Year"
+                        domain="[('year', '=', context_today().year)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_year" string="Year" context="{'group_by': 'year'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hr_training_idp" model="ir.actions.act_window">
+        <field name="name">Development Plans</field>
+        <field name="res_model">hr.training.idp</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_hr_training_idp_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a development plan</p>
+            <p>An IDP turns skill gaps into dated actions with a target level and a
+               course. Use "Fill from Skill Gaps" to seed it.</p>
+        </field>
+    </record>
+
+    <record id="action_hr_training_employee_skill" model="ir.actions.act_window">
+        <field name="name">Employee Skills</field>
+        <field name="res_model">hr.employee.skill</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No skill recorded</p>
+            <p>Skills and levels held by employees, the current half of every gap calculation.</p>
+        </field>
+    </record>
+
+</odoo>
