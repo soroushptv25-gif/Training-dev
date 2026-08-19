@@ -10,3 +10,8 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Local stack config: these hold credentials
+.env
+config/odoo.conf
+deploy/.env

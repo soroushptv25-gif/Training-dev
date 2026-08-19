@@ -1,0 +1,23 @@
+; Copy to config/odoo.conf and fill in the placeholders.
+; The real odoo.conf is gitignored: it holds the master password.
+[options]
+
+; --- Database connection (must match docker-compose.yml / .env) ---
+db_host = db
+db_port = 5432
+db_user = REPLACE_WITH_POSTGRES_USER
+db_password = REPLACE_WITH_POSTGRES_PASSWORD
+
+; --- Master password: required to create or drop databases from the web UI.
+;     Set something real; do not ship a default. ---
+admin_passwd = REPLACE_WITH_A_STRONG_PASSWORD
+
+; --- Where Odoo looks for modules. Add /mnt/enterprise first if you have a
+;     licence and mounted the Enterprise source. ---
+addons_path = /mnt/extra-addons
+
+; --- Filestore inside the container ---
+data_dir = /var/lib/odoo
+
+; --- Development convenience: reload Python on file changes ---
+dev_mode = reload

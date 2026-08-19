@@ -315,3 +315,17 @@ method in `odoo shell` and commit.
   `survey.survey` records but ships none.
 - **"Training unit structure"** (requirement A9) is a single setting naming a department, not an
   org model.
+
+---
+
+## 12. Running it with Docker
+
+`deploy/` carries the Docker Compose stack: the compose file, an
+`odoo.conf.example` and a `.env.example`. Credentials are not committed — the
+compose file reads them from `.env`, and the real `odoo.conf` is gitignored.
+
+See [deploy/README.md](deploy/README.md) for the directory layout and the
+commands. Odoo comes up on **http://localhost:8169**.
+
+Odoo Enterprise is licensed and is not distributed here; the module needs only
+Community modules.

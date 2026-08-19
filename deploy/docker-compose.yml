@@ -1,0 +1,48 @@
+# Odoo 17 development stack for the Training & Development module.
+#
+# Secrets come from a .env file next to this one (see .env.example); nothing
+# credential-bearing is committed. Copy this file and odoo.conf.example into
+# the layout described in deploy/README.md before running.
+#
+#   Start:  docker compose up -d
+#   Logs:   docker compose logs -f odoo
+#   Stop:   docker compose down
+#
+# The project name is pinned so the stack keeps its volumes regardless of the
+# folder it sits in, and the ports are offset so it can coexist with another
+# Odoo on the default 8069.
+name: odoo17
+
+services:
+  db:
+    image: postgres:16
+    container_name: odoo17-db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - odoo17-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  odoo:
+    image: odoo:17
+    container_name: odoo17
+    depends_on:
+      - db
+    ports:
+      - "8169:8069"   # web UI
+      - "8172:8072"   # live chat / websocket (longpolling)
+    volumes:
+      - odoo17-web-data:/var/lib/odoo        # filestore (attachments, sessions)
+      - ./config:/etc/odoo                   # odoo.conf
+      - ./addons:/mnt/extra-addons           # custom modules, incl. hr_training
+      # Odoo Enterprise is licensed and is NOT distributed with this repo.
+      # hr_training runs on Community; uncomment only if you hold a licence
+      # and have the source locally.
+      # - ./enterprise_addons:/mnt/enterprise
+    restart: unless-stopped
+
+volumes:
+  odoo17-db-data:
+  odoo17-web-data:
